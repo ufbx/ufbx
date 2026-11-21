@@ -43,6 +43,10 @@ def pointer_alignment(line):
     line = strip_comments(line)
     return forbid(r"\w(\* )\w", line, "pointers should be aligned to the right")
 
+def cast_alignment(line):
+    line = strip_comments(line)
+    return forbid(r"(\s+\*+)\)", line, "casts should not pad pointers")
+
 def identifier_prefix(line):
     global g_platform_seen
     if line.strip() == "// -- Platform":
@@ -83,6 +87,7 @@ checks = [
     no_trailing_tabs,
     keyword_spacing,
     pointer_alignment,
+    cast_alignment,
     identifier_prefix,
 ]
 

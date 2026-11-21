@@ -885,8 +885,8 @@ ufbx_static_assert(source_header_version, UFBX_SOURCE_VERSION/1000u == UFBX_HEAD
 	#define ufbxi_copy_16_bytes(dst, src) _mm_storeu_si128((__m128i*)(dst), _mm_loadu_si128((const __m128i*)(src)))
 #elif defined(UFBXI_HAS_UNALIGNED)
 	#define ufbxi_copy_16_bytes(dst, src) do { \
-		ufbxi_unaligned ufbxi_unaligned_u64 *mi_dst = (ufbxi_unaligned ufbxi_unaligned_u64 *)(dst); \
-		const ufbxi_unaligned ufbxi_unaligned_u64 *mi_src = (const ufbxi_unaligned ufbxi_unaligned_u64 *)src; \
+		ufbxi_unaligned ufbxi_unaligned_u64 *mi_dst = (ufbxi_unaligned ufbxi_unaligned_u64*)(dst); \
+		const ufbxi_unaligned ufbxi_unaligned_u64 *mi_src = (const ufbxi_unaligned ufbxi_unaligned_u64*)src; \
 		mi_dst[0] = mi_src[0]; \
 		mi_dst[1] = mi_src[1]; \
 	} while (0)
@@ -4677,7 +4677,7 @@ static int ufbxi_map_cmp_uint64(void *user, const void *va, const void *vb)
 static int ufbxi_map_cmp_const_char_ptr(void *user, const void *va, const void *vb)
 {
 	(void)user;
-	const char *a = *(const char **)va, *b = *(const char **)vb;
+	const char *a = *(const char**)va, *b = *(const char**)vb;
 	if (a < b) return -1;
 	if (a > b) return +1;
 	return 0;
@@ -7759,14 +7759,14 @@ ufbxi_nodiscard ufbxi_forceinline static int ufbxi_get_val_at(ufbxi_node *node, 
 	} else return 0;
 	case 'C': if (type == UFBXI_VALUE_STRING) {
 		ufbxi_sanitized_string src = node->vals[ix].s;
-		const char **dst = (const char **)v;
+		const char **dst = (const char**)v;
 		if (!src.utf8_data) return 0;
 		*dst = src.utf8_data;
 		return 1;
 	} else return 0;
 	case 'c': if (type == UFBXI_VALUE_STRING) {
 		ufbxi_sanitized_string src = node->vals[ix].s;
-		const char **dst = (const char **)v;
+		const char **dst = (const char**)v;
 		*dst = src.raw_data;
 		return 1;
 	} else return 0;
@@ -10144,7 +10144,7 @@ ufbxi_noinline static bool ufbxi_ascii_array_task_imp(ufbxi_ascii_array_task *t)
 
 ufbxi_noinline static bool ufbxi_ascii_array_task_fn(ufbxi_task *task)
 {
-	ufbxi_ascii_array_task *t = (ufbxi_ascii_array_task *)task->data;
+	ufbxi_ascii_array_task *t = (ufbxi_ascii_array_task*)task->data;
 	if (!ufbxi_ascii_array_task_imp(t)) {
 		task->error = "Threaded ASCII parse error";
 		return false;
@@ -12958,14 +12958,14 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_truncated_array(ufbxi_conte
 ufbxi_noinline static bool ufbxi_uv_set_less(void *user, const void *va, const void *vb)
 {
 	(void)user;
-	const ufbx_uv_set *a = (const ufbx_uv_set *)va, *b = (const ufbx_uv_set *)vb;
+	const ufbx_uv_set *a = (const ufbx_uv_set*)va, *b = (const ufbx_uv_set*)vb;
 	return a->index < b->index;
 }
 
 ufbxi_noinline static bool ufbxi_color_set_less(void *user, const void *va, const void *vb)
 {
 	(void)user;
-	const ufbx_color_set *a = (const ufbx_color_set *)va, *b = (const ufbx_color_set *)vb;
+	const ufbx_color_set *a = (const ufbx_color_set*)va, *b = (const ufbx_color_set*)vb;
 	return a->index < b->index;
 }
 
@@ -19321,7 +19321,7 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_sort_material_textures(ufbxi_con
 static ufbxi_noinline bool ufbxi_bone_pose_less(void *user, const void *va, const void *vb)
 {
 	(void)user;
-	const ufbx_bone_pose *a = (const ufbx_bone_pose *)va, *b = (const ufbx_bone_pose *)vb;
+	const ufbx_bone_pose *a = (const ufbx_bone_pose*)va, *b = (const ufbx_bone_pose*)vb;
 	return a->bone_node->typed_id < b->bone_node->typed_id;
 }
 
@@ -24298,7 +24298,7 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_cache_load_pc2(ufbxi_cache_conte
 static ufbxi_noinline bool ufbxi_tmp_channel_less(void *user, const void *va, const void *vb)
 {
 	(void)user;
-	const ufbxi_cache_tmp_channel *a = (const ufbxi_cache_tmp_channel *)va, *b = (const ufbxi_cache_tmp_channel *)vb;
+	const ufbxi_cache_tmp_channel *a = (const ufbxi_cache_tmp_channel*)va, *b = (const ufbxi_cache_tmp_channel*)vb;
 	return ufbxi_str_less(a->name, b->name);
 }
 
@@ -24549,7 +24549,7 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_cache_load_frame_files(ufbxi_cac
 static ufbxi_noinline bool ufbxi_cmp_cache_frame_less(void *user, const void *va, const void *vb)
 {
 	(void)user;
-	const ufbx_cache_frame *a = (const ufbx_cache_frame *)va, *b = (const ufbx_cache_frame *)vb;
+	const ufbx_cache_frame *a = (const ufbx_cache_frame*)va, *b = (const ufbx_cache_frame*)vb;
 	if (a->channel.data != b->channel.data) {
 		// Channel names should be interned
 		ufbxi_regression_assert(!ufbxi_str_equal(a->channel, b->channel));
@@ -30512,7 +30512,7 @@ ufbx_abi ufbx_scene *ufbx_load_memory(const void *data, size_t size, const ufbx_
 	ufbxi_check_opts_ptr(ufbx_scene, opts, error);
 	ufbxi_context uc; // ufbxi_uninit
 	memset(&uc, 0, sizeof(ufbxi_context));
-	uc.data_begin = uc.data = (const char *)data;
+	uc.data_begin = uc.data = (const char*)data;
 	uc.data_size = size;
 	uc.progress_bytes_total = size;
 	return ufbxi_load(&uc, opts, error);
@@ -30571,7 +30571,7 @@ ufbx_abi ufbx_scene *ufbx_load_stream_prefix(const ufbx_stream *stream, const vo
 	ufbxi_check_opts_ptr(ufbx_scene, opts, error);
 	ufbxi_context uc; // ufbxi_uninit
 	memset(&uc, 0, sizeof(ufbxi_context));
-	uc.data_begin = uc.data = (const char *)prefix;
+	uc.data_begin = uc.data = (const char*)prefix;
 	uc.data_size = prefix_size;
 	uc.read_fn = stream->read_fn;
 	uc.skip_fn = stream->skip_fn;
