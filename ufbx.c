@@ -4907,11 +4907,11 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_pop_warnings(ufbxi_warnings *ws,
 
 typedef struct {
 	ufbx_error *error;
-	ufbxi_buf buf; // < Buffer for the actual string data
-	ufbxi_map map; // < Map of `ufbxi_string`
+	ufbxi_buf buf;       // < Buffer for the actual string data
+	ufbxi_map map;       // < Map of `ufbxi_string`
 	size_t initial_size; // < Number of initial entries
-	char  *temp_str; // < Temporary string buffer of `temp_cap`
-	size_t temp_cap; // < Capacity of the temporary buffer
+	char *temp_str;      // < Temporary string buffer of `temp_cap`
+	size_t temp_cap;     // < Capacity of the temporary buffer
 	ufbx_unicode_error_handling error_handling;
 	ufbxi_warnings *warnings;
 } ufbxi_string_pool;
