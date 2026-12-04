@@ -169,7 +169,42 @@ UFBXT_FILE_TEST_OPTS_ALT(maya_cube_dom_header_strings, maya_cube, ufbxt_retain_d
 		ufbxt_assert(!memcmp(dom_name->value_blob.data, "Model::pCube1", 13));
 	} else {
 		// Binary "Name\x00\x01Class" is not plain ASCII, check only the raw data
+		ufbxt_assert(dom_name->value_str.length == 0);
 		ufbxt_assert(!memcmp(dom_name->value_blob.data, "pCube1\x00\x01Model", 13));
+	}
+}
+#endif
+
+UFBXT_FILE_TEST_OPTS_ALT(max_unicode_dom_header_strings, max_unicode, ufbxt_retain_dom_opts)
+#if UFBXT_IMPL
+{
+	const char ascii_name[] = "Model::a\xce\xb2\xe3\x82\xab\xf0\x9f\x98\x82";
+	const char binary_name[] = "a\xce\xb2\xe3\x82\xab\xf0\x9f\x98\x82\x00\x01Model";
+	ufbx_node *node = ufbx_find_node(scene, "a\xce\xb2\xe3\x82\xab\xf0\x9f\x98\x82");
+	ufbxt_assert(node);
+
+	ufbx_dom_node *dom_node = node->element.dom_node;
+	ufbxt_assert(dom_node);
+	ufbxt_assert(dom_node->values.count >= 2);
+
+	// Object headers are raw strings, but ASCII ones should still have `value_str`
+	ufbx_dom_value *dom_name = &dom_node->values.data[dom_node->values.count - 2];
+	ufbx_dom_value *dom_type = &dom_node->values.data[dom_node->values.count - 1];
+	ufbxt_assert(dom_name->type == UFBX_DOM_VALUE_STRING);
+	ufbxt_assert(dom_type->type == UFBX_DOM_VALUE_STRING);
+
+	ufbxt_assert(!strcmp(dom_type->value_str.data, "Mesh"));
+	ufbxt_assert(dom_type->value_blob.size == 4);
+	ufbxt_assert(!memcmp(dom_type->value_blob.data, "Mesh", 4));
+
+	if (scene->metadata.ascii) {
+		ufbxt_assert(!strcmp(dom_name->value_str.data, ascii_name));
+		ufbxt_assert(dom_name->value_blob.size == sizeof(ascii_name) - 1);
+		ufbxt_assert(!memcmp(dom_name->value_blob.data, ascii_name, sizeof(ascii_name) - 1));
+	} else {
+		ufbxt_assert(!strcmp(dom_name->value_str.data, ""));
+		ufbxt_assert(dom_name->value_blob.size == sizeof(binary_name) - 1);
+		ufbxt_assert(!memcmp(dom_name->value_blob.data, binary_name, sizeof(binary_name) - 1));
 	}
 }
 #endif
