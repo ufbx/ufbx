@@ -1798,7 +1798,8 @@ static ufbxi_noinline uint32_t ufbxi_parse_double_init_flags(void)
 	// and rounding to nearest, which we can check for with `1 + eps == 1 - eps`.
 	#if UFBX_FLT_EVAL_METHOD == 0 || UFBX_FLT_EVAL_METHOD == 1
 		static volatile double ufbxi_volatile_eps = 2.2250738585072014e-308;
-		if (1.0 + ufbxi_volatile_eps == 1.0 - ufbxi_volatile_eps) return UFBXI_PARSE_DOUBLE_ALLOW_FAST_PATH;
+		const double a = 1.0 + ufbxi_volatile_eps, b = 1.0 - ufbxi_volatile_eps;
+		if (a == b) return UFBXI_PARSE_DOUBLE_ALLOW_FAST_PATH;
 	#endif
 
 	return 0;
