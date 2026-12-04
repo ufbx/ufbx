@@ -5190,12 +5190,12 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_push_sanitized_string(ufbxi_stri
 
 	ufbxi_check_err(pool->error, ufbxi_push_string_entry(pool, &sanitized->raw_data, sanitized->raw_length, hash, true));
 
-	if (!non_ascii) {
-		sanitized->utf8_data = sanitized->raw_data;
-		sanitized->utf8_length = sanitized->raw_length;
-	} else if (raw) {
+	if (raw) {
 		sanitized->utf8_data = NULL;
 		sanitized->utf8_length = 0;
+	} else if (!non_ascii) {
+		sanitized->utf8_data = sanitized->raw_data;
+		sanitized->utf8_length = sanitized->raw_length;
 	} else {
 		size_t valid_length = ufbxi_utf8_valid_length(str, length);
 		if (valid_length != length) {
