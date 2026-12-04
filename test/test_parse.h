@@ -169,6 +169,7 @@ UFBXT_FILE_TEST_OPTS_ALT(maya_cube_dom_header_strings, maya_cube, ufbxt_retain_d
 		ufbxt_assert(!memcmp(dom_name->value_blob.data, "Model::pCube1", 13));
 	} else {
 		// Binary "Name\x00\x01Class" is not plain ASCII, check only the raw data
+		ufbxt_assert(dom_name->value_str.length == 0);
 		ufbxt_assert(!memcmp(dom_name->value_blob.data, "pCube1\x00\x01Model", 13));
 	}
 }
