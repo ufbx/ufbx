@@ -556,30 +556,6 @@ jobs:
           name: hash-dumps-wasm
           path: build/hashdump_ci_wasm.txt.gz
 
-  ci_arm32:
-    runs-on: [self-hosted, ARM]
-    needs: ci_pre_hashes
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
-      - name: Download reference hashes
-        uses: actions/download-artifact@v4
-        with:
-          name: reference-hashes
-          path: build
-      - name: Run tests
-        run: python3 misc/run_tests.py tests hashes --no-sanitize --threads 2 --runner ci_arm64
-      - name: Compress hashdumps
-        if: ${{ always() && !cancelled() }}
-        run: python3 misc/hash_diff.py compress build/hashdumps -o build/hashdump_ci_arm32.txt.gz
-      - name: Upload hashdumps
-        uses: actions/upload-artifact@v4
-        if: ${{ always() && !cancelled() }}
-        with:
-          name: hash-dumps-arm32
-          path: build/hashdump_ci_arm32.txt.gz
-
   ci_arm64:
     runs-on: [self-hosted, ARM64, legacy]
     needs: ci_pre_hashes
@@ -721,7 +697,7 @@ jobs:
   ci_post_hashes:
     runs-on: ubuntu-latest
     if: ${{ always() }}
-    needs: [ci_ubuntu, ci_windows, ci_macos, ci_wasm, ci_arm32, ci_arm64, ci_exotic, ci_hasher]
+    needs: [ci_ubuntu, ci_windows, ci_macos, ci_wasm, ci_arm64, ci_exotic, ci_hasher]
     steps:
       - uses: actions/checkout@v4
         with:
