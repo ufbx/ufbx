@@ -10778,8 +10778,14 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_retain_dom_node(ufbxi_context *u
 
 			if (mask == UFBXI_VALUE_STRING) {
 				val->type = UFBX_DOM_VALUE_STRING;
-				ufbxi_ignore(ufbxi_get_val_at(node, ix, 'S', &val->value_str));
 				ufbxi_ignore(ufbxi_get_val_at(node, ix, 'b', &val->value_blob));
+				if (!ufbxi_get_val_at(node, ix, 'S', &val->value_str))  {
+					// Report valid UTF-8 strings to DOM `value_str` even on raw fields
+					if (ufbxi_utf8_valid_length(val->value_blob.data, val->value_blob.size) == val->value_blob.size) {
+						val->value_str.data = (const char*)val->value_blob.data;
+						val->value_str.length = val->value_blob.size;
+					}
+				}
 			} else {
 				ufbx_assert(mask == UFBXI_VALUE_NUMBER);
 				val->type = UFBX_DOM_VALUE_NUMBER;
