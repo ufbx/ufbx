@@ -1,3 +1,9 @@
+### v0.23.2 (2026-12-04)
+> `ufbx-rust 0.11.6`, `ufbx-python 0.0.10`
+
+- Fix DOM value_str missing from raw nodes
+- Expose UTF-8 strings to DOM value_str for raw nodes
+
 ### v0.23.1 (2026-09-24)
 > `ufbx-rust 0.11.5`, `ufbx-python 0.0.9`
 
