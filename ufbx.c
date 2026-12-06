@@ -20368,11 +20368,11 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_finalize_nurbs_basis(ufbxi_conte
 			ufbx_real *spans = ufbxi_push(&uc->result, ufbx_real, max_spans);
 			ufbxi_check(spans);
 
-			ufbx_real prev = -UFBX_INFINITY;
+			ufbx_real prev = 0.0f;
 			size_t num_spans = 0;
 			for (size_t i = 0; i < max_spans; i++) {
 				ufbx_real t = knots.data[degree + i];
-				if (t != prev) {
+				if (i == 0 || t != prev) {
 					spans[num_spans++] = t;
 					prev = t;
 				}
@@ -27934,7 +27934,8 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_tessellate_nurbs_curve_imp(ufbxi
 
 	const ufbx_nurbs_curve *curve = tc->curve;
 	ufbx_line_curve *line = &tc->line;
-	ufbxi_check_err_msg(&tc->error, curve->basis.valid && curve->control_points.count > 0, "Bad NURBS geometry");
+	ufbxi_check_err_msg(&tc->error, curve->basis.valid
+		&& curve->control_points.count > 0 && curve->basis.spans.count >= 2, "Bad NURBS geometry");
 
 	ufbxi_init_ator(&tc->error, &tc->ator_tmp, &tc->opts.temp_allocator, "temp");
 	ufbxi_init_ator(&tc->error, &tc->ator_result, &tc->opts.result_allocator, "result");
@@ -28033,7 +28034,8 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_tessellate_nurbs_surface_imp(ufb
 	const ufbx_nurbs_surface *surface = tc->surface;
 	ufbx_mesh *mesh = &tc->mesh;
 	ufbxi_check_err_msg(&tc->error, surface->basis_u.valid && surface->basis_v.valid
-		&& surface->num_control_points_u > 0 && surface->num_control_points_v > 0, "Bad NURBS geometry");
+		&& surface->num_control_points_u > 0 && surface->num_control_points_v > 0
+		&& surface->basis_u.spans.count >= 2 && surface->basis_v.spans.count >= 2, "Bad NURBS geometry");
 
 	ufbxi_init_ator(&tc->error, &tc->ator_tmp, &tc->opts.temp_allocator, "temp");
 	ufbxi_init_ator(&tc->error, &tc->ator_result, &tc->opts.result_allocator, "result");
