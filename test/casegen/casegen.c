@@ -225,6 +225,45 @@ void case_bad_path(ufbxw_scene* scene)
 	ufbxw_cache_deformer_set_cache_file(scene, deformer, file);
 }
 
+void case_inf_nurbs(ufbxw_scene* scene)
+{
+	ufbxw_node node = ufbxw_create_node(scene);
+	ufbxw_set_name(scene, node.id, "Surface");
+
+	ufbxw_nurbs_surface surface = ufbxw_create_nurbs_surface(scene, node);
+
+	ufbxw_vec4 points[] = {
+		{ -1.0f, 0.0f, -1.0f, 1.0f },
+		{ 0.0f, -1.0f, -1.0f, 1.0f },
+		{ +1.0f, 0.0f, -1.0f, 1.0f },
+		{ -1.0f, 1.0f, 0.0f, 1.0f },
+		{ 0.0f, 2.0f, 0.0f, 1.0f },
+		{ +1.0f, 1.0f, 0.0f, 1.0f },
+		{ -1.0f, 0.0f, 1.0f, 1.0f },
+		{ 0.0f, -1.0f, 1.0f, 1.0f },
+		{ +1.0f, 0.0f, 1.0f, 1.0f },
+	};
+	ufbxw_real knots[] = {
+		-INFINITY,
+		-INFINITY,
+		-INFINITY,
+		-INFINITY,
+		-INFINITY,
+		-INFINITY,
+	};
+
+	ufbxw_nurbs_surface_set_basis_u(scene, surface, UFBXW_NURBS_TOPOLOGY_OPEN, 3, ufbxw_view_real_array(scene, knots, arraycount(knots)));
+	ufbxw_nurbs_surface_set_basis_v(scene, surface, UFBXW_NURBS_TOPOLOGY_OPEN, 3, ufbxw_view_real_array(scene, knots, arraycount(knots)));
+	ufbxw_nurbs_surface_set_control_points(scene, surface, 3, 3, ufbxw_view_vec4_array(scene, points, arraycount(points)));
+
+	ufbxw_node curve_node = ufbxw_create_node(scene);
+	ufbxw_set_name(scene, curve_node.id, "Curve");
+	ufbxw_nurbs_curve curve = ufbxw_create_nurbs_curve(scene, curve_node);
+	ufbxw_real curve_knots[] = { 0, 0, 0, 0, 0, 0 };
+	ufbxw_nurbs_curve_set_basis(scene, curve, UFBXW_NURBS_TOPOLOGY_OPEN, 3, ufbxw_view_real_array(scene, curve_knots, arraycount(curve_knots)));
+	ufbxw_nurbs_curve_set_control_points(scene, curve, ufbxw_view_vec4_array(scene, points, 3));
+}
+
 typedef void case_create_fn(ufbxw_scene *scene);
 
 typedef struct {
@@ -242,6 +281,7 @@ case_desc cases[] = {
 	{ "rotation_order", &case_rotation_order },
 	{ "rotation_space", &case_rotation_space },
 	{ "bad_path", &case_bad_path },
+	{ "inf_nurbs", &case_inf_nurbs },
 };
 
 void generate_case(const case_desc *desc, const gen_settings *settings)

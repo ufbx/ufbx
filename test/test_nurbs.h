@@ -696,3 +696,39 @@ UFBXT_FILE_TEST_FLAGS(synthetic_nurbs_order_overflow_fail, UFBXT_FILE_TEST_FLAG_
 	ufbxt_assert(!scene);
 }
 #endif
+
+UFBXT_FILE_TEST(casegen_inf_nurbs)
+#if UFBXT_IMPL
+{
+	{
+		ufbx_node *node = ufbx_find_node(scene, "Curve");
+		ufbxt_assert(node);
+		ufbx_nurbs_curve *curve = ufbx_as_nurbs_curve(node->attrib);
+		ufbxt_assert(curve);
+		ufbxt_assert(curve->basis.valid);
+		ufbxt_assert(curve->basis.spans.count == 1);
+
+		ufbx_error error;
+		ufbx_line_curve *line = ufbx_tessellate_nurbs_curve(curve, NULL, &error);
+		ufbxt_assert(!line);
+		ufbxt_assert(error.type == UFBX_ERROR_BAD_NURBS);
+	}
+
+	{
+		ufbx_node *node = ufbx_find_node(scene, "Surface");
+		ufbxt_assert(node);
+
+		ufbx_nurbs_surface *surface = ufbx_as_nurbs_surface(node->attrib);
+		ufbxt_assert(surface);
+		ufbxt_assert(surface->basis_u.valid);
+		ufbxt_assert(surface->basis_v.valid);
+		ufbxt_assert(surface->basis_u.spans.count == 1);
+		ufbxt_assert(surface->basis_v.spans.count == 1);
+
+		ufbx_error error;
+		ufbx_mesh *mesh = ufbx_tessellate_nurbs_surface(surface, NULL, &error);
+		ufbxt_assert(!mesh);
+		ufbxt_assert(error.type == UFBX_ERROR_BAD_NURBS);
+	}
+}
+#endif

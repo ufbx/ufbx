@@ -5,6 +5,11 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#if defined(_MSC_VER)
+	#pragma warning(push)
+	#pragma warning(disable: 4201) // nonstandard extension used: nameless struct/union
+#endif
+
 #ifndef ufbxw_abi
 #define ufbxw_abi
 #endif
@@ -72,8 +77,19 @@
 // `ufbxw_source_version` contains the version of the corresponding source file.
 // HINT: The version can be compared numerically to the result of `ufbxw_pack_version()`,
 // for example `#if UFBXW_VERSION >= ufbxw_pack_version(0, 12, 0)`.
-#define UFBXW_HEADER_VERSION ufbxw_pack_version(0, 2, 0)
+#define UFBXW_HEADER_VERSION ufbxw_pack_version(0, 6, 0)
 #define UFBXW_VERSION UFBXW_HEADER_VERSION
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+ufbxw_abi_data const uint32_t ufbxw_source_version;
+
+#ifdef __cplusplus
+}
+#endif
+
 
 // -- Configuration
 
@@ -128,11 +144,19 @@ typedef struct ufbxw_transform {
 	ufbxw_vec3 scale;
 } ufbxw_transform;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 ufbxw_abi_data const ufbxw_string ufbxw_empty_string;
 ufbxw_abi_data const ufbxw_vec2 ufbxw_zero_vec2;
 ufbxw_abi_data const ufbxw_vec3 ufbxw_zero_vec3;
 ufbxw_abi_data const ufbxw_vec4 ufbxw_zero_vec4;
 ufbxw_abi_data const ufbxw_matrix ufbxw_identity_matrix;
+
+#ifdef __cplusplus
+}
+#endif
 
 typedef enum ufbxw_rotation_order {
 	UFBXW_ROTATION_ORDER_XYZ,
@@ -165,6 +189,8 @@ typedef enum ufbxw_element_type {
 	UFBXW_ELEMENT_BLEND_SHAPE,
 	UFBXW_ELEMENT_CACHE_DEFORMER,
 	UFBXW_ELEMENT_CACHE_FILE,
+	UFBXW_ELEMENT_NURBS_CURVE,
+	UFBXW_ELEMENT_NURBS_SURFACE,
 	UFBXW_ELEMENT_LIGHT,
 	UFBXW_ELEMENT_CAMERA,
 	UFBXW_ELEMENT_BONE,
@@ -204,6 +230,8 @@ typedef struct ufbxw_blend_channel { ufbxw_id id; } ufbxw_blend_channel;
 typedef struct ufbxw_blend_shape { ufbxw_id id; } ufbxw_blend_shape;
 typedef struct ufbxw_cache_deformer { ufbxw_id id; } ufbxw_cache_deformer;
 typedef struct ufbxw_cache_file { ufbxw_id id; } ufbxw_cache_file;
+typedef struct ufbxw_nurbs_curve { ufbxw_id id; } ufbxw_nurbs_curve;
+typedef struct ufbxw_nurbs_surface { ufbxw_id id; } ufbxw_nurbs_surface;
 typedef struct ufbxw_light { ufbxw_id id; } ufbxw_light;
 typedef struct ufbxw_camera { ufbxw_id id; } ufbxw_camera;
 typedef struct ufbxw_bone { ufbxw_id id; } ufbxw_bone;
@@ -241,14 +269,8 @@ UFBXW_LIST_TYPE(ufbxw_vec3_list, ufbxw_vec3);
 UFBXW_LIST_TYPE(ufbxw_vec4_list, ufbxw_vec4);
 UFBXW_LIST_TYPE(ufbxw_float_list, float);
 
-UFBXW_LIST_TYPE(ufbxw_const_byte_list, const char);
 UFBXW_LIST_TYPE(ufbxw_const_int_list, const int32_t);
-UFBXW_LIST_TYPE(ufbxw_const_long_list, const int64_t);
-UFBXW_LIST_TYPE(ufbxw_const_real_list, const ufbxw_real);
-UFBXW_LIST_TYPE(ufbxw_const_vec2_list, const ufbxw_vec2);
 UFBXW_LIST_TYPE(ufbxw_const_vec3_list, const ufbxw_vec3);
-UFBXW_LIST_TYPE(ufbxw_const_vec4_list, const ufbxw_vec4);
-UFBXW_LIST_TYPE(ufbxw_const_float_list, const float);
 
 typedef int64_t ufbxw_ktime;
 
@@ -453,7 +475,15 @@ typedef enum ufbxw_prop_data_type {
 
 typedef enum ufbxw_prop_flag {
 	UFBXW_PROP_FLAG_ANIMATABLE = 0x1,
-	UFBXW_PROP_FLAG_USER = 0x2,
+	UFBXW_PROP_FLAG_ANIMATED = 0x2,
+	UFBXW_PROP_FLAG_USER_DEFINED = 0x4,
+	UFBXW_PROP_FLAG_HIDDEN = 0x8,
+	UFBXW_PROP_FLAG_LOCK_X = 0x10,
+	UFBXW_PROP_FLAG_LOCK_Y = 0x20,
+	UFBXW_PROP_FLAG_LOCK_Z = 0x40,
+	UFBXW_PROP_FLAG_MUTE_X = 0x100,
+	UFBXW_PROP_FLAG_MUTE_Y = 0x200,
+	UFBXW_PROP_FLAG_MUTE_Z = 0x400,
 } ufbxw_prop_flag;
 
 typedef enum ufbxw_prop_type {
@@ -649,9 +679,38 @@ typedef enum ufbxw_mesh_attribute {
 	UFBXW_MESH_ATTRIBUTE_COLOR,
 	UFBXW_MESH_ATTRIBUTE_SMOOTHING,
 	UFBXW_MESH_ATTRIBUTE_MATERIAL,
+	UFBXW_MESH_ATTRIBUTE_EDGE_CREASE,
+	UFBXW_MESH_ATTRIBUTE_VERTEX_CREASE,
 
 	UFBXW_MESH_ATTRIBUTE_FIRST_CUSTOM,
 } ufbxw_mesh_attribute;
+
+typedef enum ufbxw_subdivision_display_mode {
+	UFBXW_SUBDIVISION_DISPLAY_DISABLED,
+	UFBXW_SUBDIVISION_DISPLAY_HULL,
+	UFBXW_SUBDIVISION_DISPLAY_HULL_AND_SMOOTH,
+	UFBXW_SUBDIVISION_DISPLAY_SMOOTH,
+} ufbxw_subdivision_display_mode;
+
+typedef enum ufbxw_subdivision_boundary {
+	UFBXW_SUBDIVISION_BOUNDARY_LEGACY,
+	// OpenSubdiv: `VTX_BOUNDARY_EDGE_AND_CORNER`
+	UFBXW_SUBDIVISION_BOUNDARY_SHARP_CORNERS,
+	// OpenSubdiv: `VTX_BOUNDARY_EDGE_ONLY`
+	UFBXW_SUBDIVISION_BOUNDARY_SHARP_NONE,
+} ufbxw_subdivision_boundary;
+
+typedef struct ufbxw_subdivision_options {
+	bool enabled;
+	ufbxw_subdivision_display_mode display_mode; // Smoothness
+	ufbxw_subdivision_boundary boundary; // BoundaryRule
+	uint32_t preview_levels; // PreviewDivisionLevels
+	uint32_t render_levels; // RenderDivisionLevels
+	bool display_subdivisions; // DisplaySubdivisions
+	bool preserve_borders; // PreserveBorders
+	bool preserve_hard_edges; // PreserveHardEdges
+	bool propagate_edge_hardness; // PropagateEdgeHardness
+} ufbxw_subdivision_options;
 
 typedef enum ufbxw_attribute_mapping {
 	UFBXW_ATTRIBUTE_MAPPING_NONE,
@@ -713,48 +772,56 @@ ufbxw_abi ufbxw_byte_buffer ufbxw_copy_byte_array(ufbxw_scene *scene, const void
 ufbxw_abi ufbxw_byte_buffer ufbxw_view_byte_array(ufbxw_scene *scene, const void *data, size_t count);
 ufbxw_abi ufbxw_byte_buffer ufbxw_external_byte_array(ufbxw_scene *scene, const void *data, size_t count);
 ufbxw_abi ufbxw_byte_buffer ufbxw_external_byte_stream(ufbxw_scene *scene, ufbxw_byte_stream_fn *fn, void *user, size_t count);
+ufbxw_abi ufbxw_byte_buffer ufbxw_retain_byte_buffer(ufbxw_scene *scene, ufbxw_byte_buffer buffer);
 
 ufbxw_abi ufbxw_int_buffer ufbxw_create_int_buffer(ufbxw_scene *scene, size_t count);
 ufbxw_abi ufbxw_int_buffer ufbxw_copy_int_array(ufbxw_scene *scene, const int32_t *data, size_t count);
 ufbxw_abi ufbxw_int_buffer ufbxw_view_int_array(ufbxw_scene *scene, const int32_t *data, size_t count);
 ufbxw_abi ufbxw_int_buffer ufbxw_external_int_array(ufbxw_scene *scene, const int32_t *data, size_t count);
 ufbxw_abi ufbxw_int_buffer ufbxw_external_int_stream(ufbxw_scene *scene, ufbxw_int_stream_fn *fn, void *user, size_t count);
+ufbxw_abi ufbxw_int_buffer ufbxw_retain_int_buffer(ufbxw_scene *scene, ufbxw_int_buffer buffer);
 
 ufbxw_abi ufbxw_long_buffer ufbxw_create_long_buffer(ufbxw_scene *scene, size_t count);
 ufbxw_abi ufbxw_long_buffer ufbxw_copy_long_array(ufbxw_scene *scene, const int64_t *data, size_t count);
 ufbxw_abi ufbxw_long_buffer ufbxw_view_long_array(ufbxw_scene *scene, const int64_t *data, size_t count);
 ufbxw_abi ufbxw_long_buffer ufbxw_external_long_array(ufbxw_scene *scene, const int64_t *data, size_t count);
 ufbxw_abi ufbxw_long_buffer ufbxw_external_long_stream(ufbxw_scene *scene, ufbxw_long_stream_fn *fn, void *user, size_t count);
+ufbxw_abi ufbxw_long_buffer ufbxw_retain_long_buffer(ufbxw_scene *scene, ufbxw_long_buffer buffer);
 
 ufbxw_abi ufbxw_real_buffer ufbxw_create_real_buffer(ufbxw_scene *scene, size_t count);
 ufbxw_abi ufbxw_real_buffer ufbxw_copy_real_array(ufbxw_scene *scene, const ufbxw_real *data, size_t count);
 ufbxw_abi ufbxw_real_buffer ufbxw_view_real_array(ufbxw_scene *scene, const ufbxw_real *data, size_t count);
 ufbxw_abi ufbxw_real_buffer ufbxw_external_real_array(ufbxw_scene *scene, const ufbxw_real *data, size_t count);
 ufbxw_abi ufbxw_real_buffer ufbxw_external_real_stream(ufbxw_scene *scene, ufbxw_real_stream_fn *fn, void *user, size_t count);
+ufbxw_abi ufbxw_real_buffer ufbxw_retain_real_buffer(ufbxw_scene *scene, ufbxw_real_buffer buffer);
 
 ufbxw_abi ufbxw_vec2_buffer ufbxw_create_vec2_buffer(ufbxw_scene *scene, size_t count);
 ufbxw_abi ufbxw_vec2_buffer ufbxw_copy_vec2_array(ufbxw_scene *scene, const ufbxw_vec2 *data, size_t count);
 ufbxw_abi ufbxw_vec2_buffer ufbxw_view_vec2_array(ufbxw_scene *scene, const ufbxw_vec2 *data, size_t count);
 ufbxw_abi ufbxw_vec2_buffer ufbxw_external_vec2_array(ufbxw_scene *scene, const ufbxw_vec2 *data, size_t count);
 ufbxw_abi ufbxw_vec2_buffer ufbxw_external_vec2_stream(ufbxw_scene *scene, ufbxw_vec2_stream_fn *fn, void *user, size_t count);
+ufbxw_abi ufbxw_vec2_buffer ufbxw_retain_vec2_buffer(ufbxw_scene *scene, ufbxw_vec2_buffer buffer);
 
 ufbxw_abi ufbxw_vec3_buffer ufbxw_create_vec3_buffer(ufbxw_scene *scene, size_t count);
 ufbxw_abi ufbxw_vec3_buffer ufbxw_copy_vec3_array(ufbxw_scene *scene, const ufbxw_vec3 *data, size_t count);
 ufbxw_abi ufbxw_vec3_buffer ufbxw_view_vec3_array(ufbxw_scene *scene, const ufbxw_vec3 *data, size_t count);
 ufbxw_abi ufbxw_vec3_buffer ufbxw_external_vec3_array(ufbxw_scene *scene, const ufbxw_vec3 *data, size_t count);
 ufbxw_abi ufbxw_vec3_buffer ufbxw_external_vec3_stream(ufbxw_scene *scene, ufbxw_vec3_stream_fn *fn, void *user, size_t count);
+ufbxw_abi ufbxw_vec3_buffer ufbxw_retain_vec3_buffer(ufbxw_scene *scene, ufbxw_vec3_buffer buffer);
 
 ufbxw_abi ufbxw_vec4_buffer ufbxw_create_vec4_buffer(ufbxw_scene *scene, size_t count);
 ufbxw_abi ufbxw_vec4_buffer ufbxw_copy_vec4_array(ufbxw_scene *scene, const ufbxw_vec4 *data, size_t count);
 ufbxw_abi ufbxw_vec4_buffer ufbxw_view_vec4_array(ufbxw_scene *scene, const ufbxw_vec4 *data, size_t count);
 ufbxw_abi ufbxw_vec4_buffer ufbxw_external_vec4_array(ufbxw_scene *scene, const ufbxw_vec4 *data, size_t count);
 ufbxw_abi ufbxw_vec4_buffer ufbxw_external_vec4_stream(ufbxw_scene *scene, ufbxw_vec4_stream_fn *fn, void *user, size_t count);
+ufbxw_abi ufbxw_vec4_buffer ufbxw_retain_vec4_buffer(ufbxw_scene *scene, ufbxw_vec4_buffer buffer);
 
 ufbxw_abi ufbxw_float_buffer ufbxw_create_float_buffer(ufbxw_scene *scene, size_t count);
 ufbxw_abi ufbxw_float_buffer ufbxw_copy_float_array(ufbxw_scene *scene, const float *data, size_t count);
 ufbxw_abi ufbxw_float_buffer ufbxw_view_float_array(ufbxw_scene *scene, const float *data, size_t count);
 ufbxw_abi ufbxw_float_buffer ufbxw_external_float_array(ufbxw_scene *scene, const float *data, size_t count);
 ufbxw_abi ufbxw_float_buffer ufbxw_external_float_stream(ufbxw_scene *scene, ufbxw_float_stream_fn *fn, void *user, size_t count);
+ufbxw_abi ufbxw_float_buffer ufbxw_retain_float_buffer(ufbxw_scene *scene, ufbxw_float_buffer buffer);
 
 // TODO: Lock/unlock version for Rust
 ufbxw_abi ufbxw_byte_list ufbxw_edit_byte_buffer(ufbxw_scene *scene, ufbxw_byte_buffer buffer);
@@ -766,14 +833,8 @@ ufbxw_abi ufbxw_vec3_list ufbxw_edit_vec3_buffer(ufbxw_scene *scene, ufbxw_vec3_
 ufbxw_abi ufbxw_vec4_list ufbxw_edit_vec4_buffer(ufbxw_scene *scene, ufbxw_vec4_buffer buffer);
 ufbxw_abi ufbxw_float_list ufbxw_edit_float_buffer(ufbxw_scene *scene, ufbxw_float_buffer buffer);
 
-ufbxw_abi ufbxw_const_byte_list ufbxw_view_byte_buffer(ufbxw_scene *scene, ufbxw_byte_buffer buffer);
 ufbxw_abi ufbxw_const_int_list ufbxw_view_int_buffer(ufbxw_scene *scene, ufbxw_int_buffer buffer);
-ufbxw_abi ufbxw_const_long_list ufbxw_view_long_buffer(ufbxw_scene *scene, ufbxw_long_buffer buffer);
-ufbxw_abi ufbxw_const_real_list ufbxw_view_real_buffer(ufbxw_scene *scene, ufbxw_real_buffer buffer);
-ufbxw_abi ufbxw_const_vec2_list ufbxw_view_vec2_buffer(ufbxw_scene *scene, ufbxw_vec2_buffer buffer);
 ufbxw_abi ufbxw_const_vec3_list ufbxw_view_vec3_buffer(ufbxw_scene *scene, ufbxw_vec3_buffer buffer);
-ufbxw_abi ufbxw_const_vec4_list ufbxw_view_vec4_buffer(ufbxw_scene *scene, ufbxw_vec4_buffer buffer);
-ufbxw_abi ufbxw_const_float_list ufbxw_view_float_buffer(ufbxw_scene *scene, ufbxw_float_buffer buffer);
 
 // --
 
@@ -830,6 +891,11 @@ ufbxw_abi void ufbxw_add_vec2(ufbxw_scene *scene, ufbxw_id id, const char *prop,
 ufbxw_abi void ufbxw_add_vec3(ufbxw_scene *scene, ufbxw_id id, const char *prop, ufbxw_prop_type type, ufbxw_vec3 value);
 ufbxw_abi void ufbxw_add_vec4(ufbxw_scene *scene, ufbxw_id id, const char *prop, ufbxw_prop_type type, ufbxw_vec4 value);
 ufbxw_abi void ufbxw_add_string(ufbxw_scene *scene, ufbxw_id id, const char *prop, ufbxw_prop_type type, const char *value);
+
+// Override all flags of a given property
+// NOTE: This will remove a predefined `UFBXW_PROP_FLAG_ANIMATABLE` if not specified manually
+ufbxw_abi void ufbxw_override_prop_flags(ufbxw_scene *scene, ufbxw_id id, const char *prop, uint32_t flags);
+ufbxw_abi uint32_t ufbxw_get_prop_flags(ufbxw_scene *scene, ufbxw_id id, const char *prop);
 
 ufbxw_abi bool ufbxw_get_bool(ufbxw_scene *scene, ufbxw_id id, const char *prop);
 ufbxw_abi int32_t ufbxw_get_int(ufbxw_scene *scene, ufbxw_id id, const char *prop);
@@ -987,6 +1053,7 @@ ufbxw_abi void ufbxw_mesh_set_polygons(ufbxw_scene *scene, ufbxw_mesh mesh, ufbx
 ufbxw_abi void ufbxw_mesh_set_fbx_polygon_vertex_index(ufbxw_scene *scene, ufbxw_mesh mesh, ufbxw_int_buffer polygon_vertex_index);
 
 ufbxw_abi void ufbxw_mesh_set_normals(ufbxw_scene *scene, ufbxw_mesh mesh, ufbxw_vec3_buffer normals, ufbxw_attribute_mapping mapping);
+ufbxw_abi void ufbxw_mesh_set_normals_indexed(ufbxw_scene *scene, ufbxw_mesh mesh, ufbxw_vec3_buffer normals, ufbxw_int_buffer indices, ufbxw_attribute_mapping mapping);
 
 ufbxw_abi void ufbxw_mesh_set_uvs(ufbxw_scene *scene, ufbxw_mesh mesh, int32_t set, ufbxw_vec2_buffer uvs, ufbxw_attribute_mapping mapping);
 ufbxw_abi void ufbxw_mesh_set_uvs_indexed(ufbxw_scene *scene, ufbxw_mesh mesh, int32_t set, ufbxw_vec2_buffer uvs, ufbxw_int_buffer indices, ufbxw_attribute_mapping mapping);
@@ -1001,6 +1068,12 @@ ufbxw_abi void ufbxw_mesh_set_single_material(ufbxw_scene *scene, ufbxw_mesh mes
 ufbxw_abi void ufbxw_mesh_set_face_material(ufbxw_scene *scene, ufbxw_mesh mesh, ufbxw_int_buffer material_indices);
 
 ufbxw_abi void ufbxw_mesh_set_fbx_edges(ufbxw_scene *scene, ufbxw_mesh mesh, ufbxw_int_buffer edges);
+
+ufbxw_abi void ufbxw_mesh_set_edge_creases(ufbxw_scene *scene, ufbxw_mesh mesh, ufbxw_real_buffer creases);
+ufbxw_abi void ufbxw_mesh_set_vertex_creases(ufbxw_scene *scene, ufbxw_mesh mesh, ufbxw_real_buffer creases);
+
+ufbxw_abi void ufbxw_mesh_set_subdivision_options(ufbxw_scene *scene, ufbxw_mesh mesh, const ufbxw_subdivision_options *options);
+ufbxw_abi ufbxw_subdivision_options ufbxw_mesh_get_subdivision_options(ufbxw_scene *scene, ufbxw_mesh mesh);
 
 ufbxw_abi void ufbxw_mesh_set_attribute(ufbxw_scene *scene, ufbxw_mesh mesh, ufbxw_mesh_attribute attribute, int32_t set, const ufbxw_mesh_attribute_desc *desc);
 
@@ -1060,6 +1133,11 @@ ufbxw_abi void ufbxw_blend_channel_add_shape(ufbxw_scene *scene, ufbxw_blend_cha
 ufbxw_abi void ufbxw_blend_channel_set_weight(ufbxw_scene *scene, ufbxw_blend_channel channel, ufbxw_real weight);
 ufbxw_abi ufbxw_real ufbxw_blend_channel_get_weight(ufbxw_scene *scene, ufbxw_blend_channel channel);
 
+// Specify manual `FullWeights` for custom usage, instead of the standard per-shape weight threshold.
+// Blender uses `FullWeights` to store per-vertex weight information.
+// NOTE: This will override the actual blend shape weights used by `ufbxw_blend_channel_add_shape()`.
+ufbxw_abi void ufbxw_blend_channel_set_custom_full_weights(ufbxw_scene *scene, ufbxw_blend_channel channel, ufbxw_real_buffer weights);
+
 // -- Blend shape
 
 ufbxw_abi ufbxw_blend_shape ufbxw_create_blend_shape(ufbxw_scene *scene);
@@ -1097,6 +1175,43 @@ ufbxw_abi void ufbxw_cache_file_set_filename_len(ufbxw_scene *scene, ufbxw_cache
 
 ufbxw_abi void ufbxw_cache_file_set_relative_filename(ufbxw_scene *scene, ufbxw_cache_file cache, const char *relative_filename);
 ufbxw_abi void ufbxw_cache_file_set_relative_filename_len(ufbxw_scene *scene, ufbxw_cache_file cache, const char *relative_filename, size_t relative_filename_len);
+
+// -- NURBS
+
+typedef enum ufbxw_nurbs_topology {
+	// The endpoints are not connected.
+	UFBXW_NURBS_TOPOLOGY_OPEN,
+	// Repeats first `ufbx_nurbs_basis.order - 1` control points after the end.
+	UFBXW_NURBS_TOPOLOGY_PERIODIC,
+	// Repeats the first control point after the end.
+	UFBXW_NURBS_TOPOLOGY_CLOSED,
+} ufbxw_nurbs_topology;
+
+typedef enum ufbxw_nurbs_dimension {
+	UFBXW_NURBS_DIMENSION_2D = 2,
+	UFBXW_NURBS_DIMENSION_3D = 3,
+} ufbxw_nurbs_dimension;
+
+// -- NURBS curve
+
+ufbxw_abi ufbxw_nurbs_curve ufbxw_create_nurbs_curve(ufbxw_scene *scene, ufbxw_node node);
+
+ufbxw_abi void ufbxw_nurbs_curve_set_basis(ufbxw_scene *scene, ufbxw_nurbs_curve curve, ufbxw_nurbs_topology topology, uint32_t order, ufbxw_real_buffer knot_vector);
+
+ufbxw_abi void ufbxw_nurbs_curve_set_dimension(ufbxw_scene *scene, ufbxw_nurbs_curve curve, ufbxw_nurbs_dimension dimension);
+
+ufbxw_abi void ufbxw_nurbs_curve_set_control_points(ufbxw_scene *scene, ufbxw_nurbs_curve curve, ufbxw_vec4_buffer points);
+
+// -- NURBS surface
+
+ufbxw_abi ufbxw_nurbs_surface ufbxw_create_nurbs_surface(ufbxw_scene *scene, ufbxw_node node);
+
+ufbxw_abi void ufbxw_nurbs_surface_set_basis_u(ufbxw_scene *scene, ufbxw_nurbs_surface surface, ufbxw_nurbs_topology topology, uint32_t order, ufbxw_real_buffer knot_vector);
+ufbxw_abi void ufbxw_nurbs_surface_set_basis_v(ufbxw_scene *scene, ufbxw_nurbs_surface surface, ufbxw_nurbs_topology topology, uint32_t order, ufbxw_real_buffer knot_vector);
+
+ufbxw_abi void ufbxw_nurbs_surface_set_control_points(ufbxw_scene *scene, ufbxw_nurbs_surface surface, uint32_t width, uint32_t height, ufbxw_vec4_buffer points);
+
+ufbxw_abi void ufbxw_nurbs_surface_set_single_material(ufbxw_scene *scene, ufbxw_nurbs_surface surface, int32_t material_index);
 
 // -- Light
 
@@ -1685,6 +1800,9 @@ typedef struct ufbxw_save_opts {
 	// Buffer size to use for writing streaming output.
 	size_t buffer_size;
 
+	// Limits for deflate
+	size_t deflate_min_bytes;
+
 	// Limits for threading
 	size_t threaded_min_deflate_bytes;
 	size_t threaded_min_ascii_floats;
@@ -1749,6 +1867,10 @@ ufbxw_abi ufbxw_string ufbxw_str(const char *str);
 
 #ifdef __cplusplus
 }
+#endif
+
+#if defined(_MSC_VER)
+	#pragma warning(pop)
 #endif
 
 #endif
