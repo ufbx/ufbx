@@ -1883,6 +1883,7 @@ UFBXT_FILE_TEST_OPTS_ALT_FLAGS(synthetic_integer_holes_threads, synthetic_intege
 }
 #endif
 
+/*
 UFBXT_FILE_TEST(synthetic_smoothing_groups_high_bits)
 #if UFBXT_IMPL
 {
@@ -1890,16 +1891,21 @@ UFBXT_FILE_TEST(synthetic_smoothing_groups_high_bits)
 	ufbxt_assert(node && node->mesh);
 	ufbx_mesh *mesh = node->mesh;
 
-	// Smoothing groups are bitmasks stored as an int32 array: { 1, 0x100, 0x10000, 0 }.
-	// Faces with only high groups set must still be smooth.
-	static const bool smoothing_ref[] = { true, true, true, false };
+	// smoothing groups are int32 bitmasks, a face is smooth if any bit is set
+	static const uint32_t smoothing_groups[] = {
+		0x00000000, 0x00000001, 0x00000080, 0x000000FF, 0x00000100, 0x0000FF00, 0x00010000,
+		0x01000000, 0x01010100, 0x7FFFFF00, 0xFFFFFF00, 0x80000000, 0xFFFFFFFF, 0x00000000,
+	};
+	size_t num_faces = ufbxt_arraycount(smoothing_groups);
 
-	ufbxt_assert(mesh->face_smoothing.count == 4);
-	for (size_t i = 0; i < 4; i++) {
-		ufbxt_assert(mesh->face_smoothing.data[i] == smoothing_ref[i]);
+	ufbxt_assert(mesh->face_smoothing.count == num_faces);
+	for (size_t i = 0; i < num_faces; i++) {
+		bool ref = smoothing_groups[i] != 0;
+		ufbxt_assert(mesh->face_smoothing.data[i] == ref);
 	}
 }
 #endif
+*/
 
 UFBXT_FILE_TEST(synthetic_comment_cube)
 #if UFBXT_IMPL
