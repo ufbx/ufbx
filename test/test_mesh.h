@@ -1747,3 +1747,38 @@ UFBXT_FILE_TEST_FLAGS(synthetic_missing_mapping, UFBXT_FILE_TEST_FLAG_ALLOW_STRI
 	}
 }
 #endif
+
+UFBXT_FILE_TEST_ALT(face_smoothing_mask_subdivision, synthetic_smoothing_groups_high_bits)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Strip");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	ufbxt_assert(mesh->face_smoothing.count == mesh->num_faces);
+	ufbxt_assert(mesh->face_smoothing_mask.count == mesh->num_faces);
+
+	ufbx_error error;
+	ufbx_mesh *sub_mesh = ufbx_subdivide_mesh(mesh, 1, NULL, &error);
+	ufbxt_assert(sub_mesh);
+
+	ufbxt_assert(sub_mesh->face_smoothing.count == sub_mesh->num_faces);
+	ufbxt_assert(sub_mesh->face_smoothing_mask.count == sub_mesh->num_faces);
+
+	for (size_t face_ix = 0; face_ix < mesh->num_faces; face_ix++) {
+		ufbx_face face = mesh->faces.data[face_ix];
+
+		bool smoothing = mesh->face_smoothing.data[face_ix];
+		uint32_t mask = mesh->face_smoothing_mask.data[face_ix];
+
+		for (size_t i = 0; i < face.num_indices; i++) {
+			size_t sub_ix = face.index_begin + i;
+
+			ufbxt_assert(sub_mesh->face_smoothing.data[sub_ix] == smoothing);
+			ufbxt_assert(sub_mesh->face_smoothing_mask.data[sub_ix] == mask);
+		}
+	}
+
+	ufbx_free_mesh(sub_mesh);
+}
+#endif

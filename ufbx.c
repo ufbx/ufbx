@@ -874,7 +874,7 @@ enum { UFBX_MAXIMUM_ALIGNMENT = sizeof(void*) > 8 ? sizeof(void*) : 8 };
 
 // -- Version
 
-#define UFBX_SOURCE_VERSION ufbx_pack_version(0, 23, 2)
+#define UFBX_SOURCE_VERSION ufbx_pack_version(0, 24, 0)
 ufbx_abi_data_def const uint32_t ufbx_source_version = UFBX_SOURCE_VERSION;
 
 ufbx_static_assert(source_header_version, UFBX_SOURCE_VERSION/1000u == UFBX_HEADER_VERSION/1000u);
@@ -8329,8 +8329,9 @@ static bool ufbxi_is_array_node(ufbxi_context *uc, ufbxi_parse_state parent, con
 
 	case UFBXI_PARSE_LAYER_ELEMENT_SMOOTHING:
 		if (name == ufbxi_Smoothing) {
-			info->type = uc->opts.ignore_geometry ? '-' : 'b';
-			info->flags = UFBXI_ARRAY_FLAG_RESULT;
+			// The type of `Smoothing` depends on whether it's `ByPolygon` (i) or `ByEdge` (b)...
+			// Let's always parse these as integers into a temporary buffer, and copy to the result.
+			info->type = uc->opts.ignore_geometry ? '-' : 'i';
 			return true;
 		}
 		break;
@@ -12962,6 +12963,43 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_truncated_array(ufbxi_conte
 	return 1;
 }
 
+ufbxi_nodiscard ufbxi_noinline static int ufbxi_get_truncated_int_array(ufbxi_context *uc, ufbx_uint32_list *dst, ufbxi_node *node, const char *name, size_t size)
+{
+	dst->data = NULL;
+	dst->count = 0;
+
+	ufbxi_value_array *arr = ufbxi_find_array(node, name, 'i');
+	if (!arr) {
+		ufbxi_check(ufbxi_warnf(UFBX_WARNING_MISSING_GEOMETRY_DATA, "Missing geometry data: %s", name));
+		return 1;
+	}
+
+	dst->count = size;
+
+	void *data = arr->data;
+	if (arr->size < size) {
+		ufbxi_check(ufbxi_warnf(UFBX_WARNING_TRUNCATED_ARRAY, "Truncated array: %s", name));
+
+		dst->data = ufbxi_push(&uc->tmp_parse, uint32_t, size);
+		ufbxi_check(dst->data);
+
+		memcpy(dst->data, data, arr->size * sizeof(uint32_t));
+		// Extend the array with the last element if possible
+		if (arr->size > 0) {
+			const uint32_t last = dst->data[arr->size - 1];
+			for (size_t i = arr->size; i < size; i++) {
+				dst->data[i] = last;
+			}
+		} else {
+			memset(dst->data, 0, size * sizeof(uint32_t));
+		}
+	} else {
+		dst->data = (uint32_t*)arr->data;
+	}
+
+	return 1;
+}
+
 ufbxi_noinline static bool ufbxi_uv_set_less(void *user, const void *va, const void *vb)
 {
 	(void)user;
@@ -13617,10 +13655,45 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 			ufbxi_ignore(ufbxi_find_val1(n, ufbxi_MappingInformationType, "c", (char**)&mapping));
 			if (mapping == ufbxi_ByEdge) {
 				if (mesh->edge_smoothing.count) continue;
-				ufbxi_check(ufbxi_read_truncated_array(uc, &mesh->edge_smoothing.data, &mesh->edge_smoothing.count, n, ufbxi_Smoothing, 'b', mesh->num_edges));
+
+				ufbx_uint32_list masks;
+				ufbxi_check(ufbxi_get_truncated_int_array(uc, &masks, n, ufbxi_Smoothing, mesh->num_edges));
+
+				if (masks.count > 0) {
+					ufbx_bool_list smoothing;
+					smoothing.count = masks.count;
+					smoothing.data = ufbxi_push(&uc->result, bool, masks.count);
+					ufbxi_check(smoothing.data);
+
+					for (size_t i = 0; i < smoothing.count; i++) {
+						smoothing.data[i] = masks.data[i] != 0;
+					}
+
+					mesh->edge_smoothing = smoothing;
+				}
+
 			} else if (mapping == ufbxi_ByPolygon) {
-				if (mesh->face_smoothing.count) continue;
-				ufbxi_check(ufbxi_read_truncated_array(uc, &mesh->face_smoothing.data, &mesh->face_smoothing.count, n, ufbxi_Smoothing, 'b', mesh->num_faces));
+				if (mesh->face_smoothing_mask.count) continue;
+
+				ufbx_uint32_list masks;
+				ufbxi_check(ufbxi_get_truncated_int_array(uc, &masks, n, ufbxi_Smoothing, mesh->num_faces));
+
+				if (masks.count > 0) {
+					mesh->face_smoothing_mask.count = masks.count;
+					mesh->face_smoothing_mask.data = ufbxi_push_copy(&uc->result, uint32_t, masks.count, masks.data);
+					ufbxi_check(mesh->face_smoothing_mask.data);
+
+					// Patch the old `face_smoothing` attribute for any non-zero smoothing masks
+					bool *smoothing = ufbxi_push(&uc->result, bool, masks.count);
+					ufbxi_check(smoothing);
+
+					mesh->face_smoothing.count = masks.count;
+					mesh->face_smoothing.data = smoothing;
+					for (size_t i = 0; i < masks.count; i++) {
+						smoothing[i] = masks.data[i] != 0;
+					}
+				}
+
 			} else {
 				ufbxi_check(ufbxi_warn_polygon_mapping(uc, ufbxi_Smoothing, mapping));
 			}
@@ -20295,11 +20368,11 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_finalize_nurbs_basis(ufbxi_conte
 			ufbx_real *spans = ufbxi_push(&uc->result, ufbx_real, max_spans);
 			ufbxi_check(spans);
 
-			ufbx_real prev = -UFBX_INFINITY;
+			ufbx_real prev = 0.0f;
 			size_t num_spans = 0;
 			for (size_t i = 0; i < max_spans; i++) {
 				ufbx_real t = knots.data[degree + i];
-				if (t != prev) {
+				if (i == 0 || t != prev) {
 					spans[num_spans++] = t;
 					prev = t;
 				}
@@ -27861,7 +27934,8 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_tessellate_nurbs_curve_imp(ufbxi
 
 	const ufbx_nurbs_curve *curve = tc->curve;
 	ufbx_line_curve *line = &tc->line;
-	ufbxi_check_err_msg(&tc->error, curve->basis.valid && curve->control_points.count > 0, "Bad NURBS geometry");
+	ufbxi_check_err_msg(&tc->error, curve->basis.valid
+		&& curve->control_points.count > 0 && curve->basis.spans.count >= 2, "Bad NURBS geometry");
 
 	ufbxi_init_ator(&tc->error, &tc->ator_tmp, &tc->opts.temp_allocator, "temp");
 	ufbxi_init_ator(&tc->error, &tc->ator_result, &tc->opts.result_allocator, "result");
@@ -27960,7 +28034,8 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_tessellate_nurbs_surface_imp(ufb
 	const ufbx_nurbs_surface *surface = tc->surface;
 	ufbx_mesh *mesh = &tc->mesh;
 	ufbxi_check_err_msg(&tc->error, surface->basis_u.valid && surface->basis_v.valid
-		&& surface->num_control_points_u > 0 && surface->num_control_points_v > 0, "Bad NURBS geometry");
+		&& surface->num_control_points_u > 0 && surface->num_control_points_v > 0
+		&& surface->basis_u.spans.count >= 2 && surface->basis_v.spans.count >= 2, "Bad NURBS geometry");
 
 	ufbxi_init_ator(&tc->error, &tc->ator_tmp, &tc->opts.temp_allocator, "temp");
 	ufbxi_init_ator(&tc->error, &tc->ator_result, &tc->opts.result_allocator, "result");
@@ -29891,6 +29966,11 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_subdivide_mesh_level(ufbxi_subdi
 		result->face_hole.data = ufbxi_push(&sc->result, bool, result->num_faces);
 		ufbxi_check_err(&sc->error, result->face_hole.data);
 	}
+	if (mesh->face_smoothing_mask.data) {
+		result->face_smoothing_mask.count = result->num_faces;
+		result->face_smoothing_mask.data = ufbxi_push(&sc->result, uint32_t, result->num_faces);
+		ufbxi_check_err(&sc->error, result->face_smoothing_mask.data);
+	}
 
 	if (result->material_parts.count > 0) {
 		result->material_parts.data = ufbxi_push_zero(&sc->result, ufbx_mesh_part, result->material_parts.count);
@@ -29924,6 +30004,12 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_subdivide_mesh_level(ufbxi_subdi
 			bool flag = mesh->face_hole.data[i];
 			for (size_t ci = 0; ci < face.num_indices; ci++) {
 				result->face_hole.data[index_offset + ci] = flag;
+			}
+		}
+		if (mesh->face_smoothing_mask.data) {
+			uint32_t mask = mesh->face_smoothing_mask.data[i];
+			for (size_t ci = 0; ci < face.num_indices; ci++) {
+				result->face_smoothing_mask.data[index_offset + ci] = mask;
 			}
 		}
 		index_offset += face.num_indices;
