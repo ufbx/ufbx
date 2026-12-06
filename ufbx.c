@@ -8694,6 +8694,17 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_binary_convert_array(ufbxi_conte
 		ufbxi_nounroll while (val != val_end) { *d++ = m_cast(m_expr); val += m_size; } \
 	} while (0)
 
+	case 'b':
+		switch (src_type) {
+		case 'c': ufbxi_convert_loop_slow(uint8_t, (uint8_t), 1, *val != 0); break;
+		case 'i': ufbxi_convert_loop_slow(uint8_t, (uint8_t), 4, ufbxi_read_i32(val) != 0); break;
+		case 'l': ufbxi_convert_loop_slow(uint8_t, (uint8_t), 8, ufbxi_read_i64(val) != 0); break;
+		case 'f': ufbxi_convert_loop_slow(uint8_t, (uint8_t), 4, ufbxi_read_f32(val) != 0); break;
+		case 'd': ufbxi_convert_loop_slow(uint8_t, (uint8_t), 8, ufbxi_read_f64(val) != 0); break;
+		default: if (maybe_uc) ufbxi_fail_err(&maybe_uc->error, "Bad array source type"); return 0;
+		}
+		break;
+
 	case 'c':
 		switch (src_type) {
 		// case 'c': ufbxi_convert_loop_fast(char, (char), 1, *val != 0); break;
@@ -8852,6 +8863,7 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_binary_parse_multivalue_array(uf
 		} \
 	} while (0)
 
+	case 'b': ufbxi_convert_parse_switch(uint8_t, !!, !!); break;
 	case 'c': ufbxi_convert_parse_switch(uint8_t, (uint8_t), (uint8_t)); break;
 	case 'i': ufbxi_convert_parse_switch(int32_t, (int32_t), ufbxi_f64_to_i32); break;
 	case 'l': ufbxi_convert_parse_switch(int64_t, (int64_t), ufbxi_f64_to_i64); break;
@@ -8942,7 +8954,8 @@ static bool ufbxi_deflate_task_fn(ufbxi_task *task)
 	}
 
 	if (t->decoded_data != t->dst_data) {
-		int ok = ufbxi_binary_convert_array(NULL, t->src_type, t->dst_type, t->decoded_data, t->dst_data, t->array_size);
+		char convert_dst_type = t->arr_type == 'b' ? 'b' : t->dst_type;
+		int ok = ufbxi_binary_convert_array(NULL, t->src_type, convert_dst_type, t->decoded_data, t->dst_data, t->array_size);
 		if (!ok) {
 			task->error = "Failed to convert array";
 			return false;
@@ -9226,7 +9239,8 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_binary_parse_node(ufbxi_context 
 
 			// Convert the decoded array if necessary.
 			if (!deferred && decoded_data != arr_data) {
-				ufbxi_check(ufbxi_binary_convert_array(uc, src_type, dst_type, decoded_data, arr_data, size));
+				char convert_dst_type = arr_info.type == 'b' ? 'b' : dst_type;
+				ufbxi_check(ufbxi_binary_convert_array(uc, src_type, convert_dst_type, decoded_data, arr_data, size));
 			}
 
 			arr->data = arr_data;
@@ -9241,7 +9255,8 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_binary_parse_node(ufbxi_context 
 			// Allocate `num_values` elements for the array and parse single values into it.
 			char *arr_data = (char*)ufbxi_push_array_data(uc, &arr_info, num_values, tmp_buf);
 			ufbxi_check(arr_data);
-			ufbxi_check(ufbxi_binary_parse_multivalue_array(uc, dst_type, arr_data, num_values, tmp_buf));
+			char parse_dst_type = arr_info.type == 'b' ? 'b' : dst_type;
+			ufbxi_check(ufbxi_binary_parse_multivalue_array(uc, parse_dst_type, arr_data, num_values, tmp_buf));
 			arr->data = arr_data;
 			arr->size = num_values;
 		}
