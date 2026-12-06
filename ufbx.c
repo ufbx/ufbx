@@ -8329,8 +8329,9 @@ static bool ufbxi_is_array_node(ufbxi_context *uc, ufbxi_parse_state parent, con
 
 	case UFBXI_PARSE_LAYER_ELEMENT_SMOOTHING:
 		if (name == ufbxi_Smoothing) {
-			info->type = uc->opts.ignore_geometry ? '-' : 'b';
-			info->flags = UFBXI_ARRAY_FLAG_RESULT;
+			// The type of `Smoothing` depends on whether it's `ByPolygon` (i) or `ByEdge` (b)...
+			// Let's always parse these as integers into a temporary buffer, and copy to the result.
+			info->type = uc->opts.ignore_geometry ? '-' : 'i';
 			return true;
 		}
 		break;
@@ -12962,6 +12963,43 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_truncated_array(ufbxi_conte
 	return 1;
 }
 
+ufbxi_nodiscard ufbxi_noinline static int ufbxi_get_truncated_int_array(ufbxi_context *uc, ufbx_uint32_list *dst, ufbxi_node *node, const char *name, size_t size)
+{
+	dst->data = NULL;
+	dst->count = 0;
+
+	ufbxi_value_array *arr = ufbxi_find_array(node, name, 'i');
+	if (!arr) {
+		ufbxi_check(ufbxi_warnf(UFBX_WARNING_MISSING_GEOMETRY_DATA, "Missing geometry data: %s", name));
+		return 1;
+	}
+
+	dst->count = size;
+
+	void *data = arr->data;
+	if (arr->size < size) {
+		ufbxi_check(ufbxi_warnf(UFBX_WARNING_TRUNCATED_ARRAY, "Truncated array: %s", name));
+
+		dst->data = ufbxi_push(&uc->tmp_parse, uint32_t, size);
+		ufbxi_check(dst->data);
+
+		memcpy(dst->data, data, arr->size * sizeof(uint32_t));
+		// Extend the array with the last element if possible
+		if (arr->size > 0) {
+			const uint32_t last = dst->data[arr->size - 1];
+			for (size_t i = arr->size; i < size; i++) {
+				dst->data[i] = last;
+			}
+		} else {
+			memset(dst->data, 0, size * sizeof(uint32_t));
+		}
+	} else {
+		dst->data = (uint32_t*)arr->data;
+	}
+
+	return 1;
+}
+
 ufbxi_noinline static bool ufbxi_uv_set_less(void *user, const void *va, const void *vb)
 {
 	(void)user;
@@ -13617,10 +13655,45 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 			ufbxi_ignore(ufbxi_find_val1(n, ufbxi_MappingInformationType, "c", (char**)&mapping));
 			if (mapping == ufbxi_ByEdge) {
 				if (mesh->edge_smoothing.count) continue;
-				ufbxi_check(ufbxi_read_truncated_array(uc, &mesh->edge_smoothing.data, &mesh->edge_smoothing.count, n, ufbxi_Smoothing, 'b', mesh->num_edges));
+
+				ufbx_uint32_list masks;
+				ufbxi_check(ufbxi_get_truncated_int_array(uc, &masks, n, ufbxi_Smoothing, mesh->num_edges));
+
+				if (masks.count > 0) {
+					ufbx_bool_list smoothing;
+					smoothing.count = masks.count;
+					smoothing.data = ufbxi_push(&uc->result, bool, masks.count);
+					ufbxi_check(smoothing.data);
+
+					for (size_t i = 0; i < smoothing.count; i++) {
+						smoothing.data[i] = masks.data[i] != 0;
+					}
+
+					mesh->edge_smoothing = smoothing;
+				}
+
 			} else if (mapping == ufbxi_ByPolygon) {
-				if (mesh->face_smoothing.count) continue;
-				ufbxi_check(ufbxi_read_truncated_array(uc, &mesh->face_smoothing.data, &mesh->face_smoothing.count, n, ufbxi_Smoothing, 'b', mesh->num_faces));
+				if (mesh->face_smoothing_mask.count) continue;
+
+				ufbx_uint32_list masks;
+				ufbxi_check(ufbxi_get_truncated_int_array(uc, &masks, n, ufbxi_Smoothing, mesh->num_faces));
+
+				if (masks.count > 0) {
+					mesh->face_smoothing_mask.count = masks.count;
+					mesh->face_smoothing_mask.data = ufbxi_push_copy(&uc->result, uint32_t, masks.count, masks.data);
+					ufbxi_check(mesh->face_smoothing_mask.data);
+
+					// Patch the old `face_smoothing` attribute for any non-zero smoothing masks
+					bool *smoothing = ufbxi_push(&uc->result, bool, masks.count);
+					ufbxi_check(smoothing);
+
+					mesh->face_smoothing.count = masks.count;
+					mesh->face_smoothing.data = smoothing;
+					for (size_t i = 0; i < masks.count; i++) {
+						smoothing[i] = masks.data[i] != 0;
+					}
+				}
+
 			} else {
 				ufbxi_check(ufbxi_warn_polygon_mapping(uc, ufbxi_Smoothing, mapping));
 			}
