@@ -29964,6 +29964,11 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_subdivide_mesh_level(ufbxi_subdi
 		result->face_hole.data = ufbxi_push(&sc->result, bool, result->num_faces);
 		ufbxi_check_err(&sc->error, result->face_hole.data);
 	}
+	if (mesh->face_smoothing_mask.data) {
+		result->face_smoothing_mask.count = result->num_faces;
+		result->face_smoothing_mask.data = ufbxi_push(&sc->result, uint32_t, result->num_faces);
+		ufbxi_check_err(&sc->error, result->face_smoothing_mask.data);
+	}
 
 	if (result->material_parts.count > 0) {
 		result->material_parts.data = ufbxi_push_zero(&sc->result, ufbx_mesh_part, result->material_parts.count);
@@ -29997,6 +30002,12 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_subdivide_mesh_level(ufbxi_subdi
 			bool flag = mesh->face_hole.data[i];
 			for (size_t ci = 0; ci < face.num_indices; ci++) {
 				result->face_hole.data[index_offset + ci] = flag;
+			}
+		}
+		if (mesh->face_smoothing_mask.data) {
+			uint32_t mask = mesh->face_smoothing_mask.data[i];
+			for (size_t ci = 0; ci < face.num_indices; ci++) {
+				result->face_smoothing_mask.data[index_offset + ci] = mask;
 			}
 		}
 		index_offset += face.num_indices;
