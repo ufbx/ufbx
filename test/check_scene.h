@@ -545,6 +545,7 @@ static void ufbxt_check_mesh(ufbx_scene *scene, ufbx_mesh *mesh)
 	ufbxt_check_mesh_list(scene, mesh, mesh->face_smoothing, mesh->num_faces, true);
 	ufbxt_check_mesh_list(scene, mesh, mesh->face_group, mesh->num_faces, true);
 	ufbxt_check_mesh_list(scene, mesh, mesh->face_hole, mesh->num_faces, true);
+	ufbxt_check_mesh_list(scene, mesh, mesh->face_smoothing_mask, mesh->num_faces, true);
 	ufbxt_check_bool_list(mesh->face_smoothing);
 	ufbxt_check_bool_list(mesh->face_hole);
 

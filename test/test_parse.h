@@ -1883,7 +1883,6 @@ UFBXT_FILE_TEST_OPTS_ALT_FLAGS(synthetic_integer_holes_threads, synthetic_intege
 }
 #endif
 
-/*
 UFBXT_FILE_TEST(synthetic_smoothing_groups_high_bits)
 #if UFBXT_IMPL
 {
@@ -1898,14 +1897,16 @@ UFBXT_FILE_TEST(synthetic_smoothing_groups_high_bits)
 	};
 	size_t num_faces = ufbxt_arraycount(smoothing_groups);
 
+	ufbxt_assert(mesh->face_smoothing_mask.count == num_faces);
 	ufbxt_assert(mesh->face_smoothing.count == num_faces);
 	for (size_t i = 0; i < num_faces; i++) {
-		bool ref = smoothing_groups[i] != 0;
+		const uint32_t groups = smoothing_groups[i];
+		bool ref = groups != 0;
+		ufbxt_assert(mesh->face_smoothing_mask.data[i] == groups);
 		ufbxt_assert(mesh->face_smoothing.data[i] == ref);
 	}
 }
 #endif
-*/
 
 UFBXT_FILE_TEST(synthetic_comment_cube)
 #if UFBXT_IMPL
