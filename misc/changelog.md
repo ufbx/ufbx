@@ -1,3 +1,10 @@
+### v0.24.0 (2026-12-06)
+> `ufbx-rust 0.11.7`, `ufbx-python 0.0.11`
+
+- Added `ufbx_mesh.face_smoothing_mask` to expose smoothing groups
+- Fixed `ufbx_mesh.face_smoothing` parsing for high bits
+- Fixed parsing/tessellation of degenerate NURBS curves and surfaces
+
 ### v0.23.2 (2026-12-04)
 > `ufbx-rust 0.11.6`, `ufbx-python 0.0.10`
 
