@@ -320,7 +320,7 @@ jobs:
         run: python3 misc/check_formatting.py ufbx.h ufbx.c
       - name: Check for typos
         if: ${{ always() && !cancelled() }}
-        uses: crate-ci/typos@master
+        uses: crate-ci/typos@4c8b7f51ca60df14e3c5ca82770dfbbe6c3dae85 # v1.52.0
         with: 
           files: ufbx.h ufbx.c
           config: ./misc/typos.toml
