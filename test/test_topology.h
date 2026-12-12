@@ -908,3 +908,42 @@ UFBXT_FILE_TEST(max_smoothing_group_single)
 	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_ANGLE);
 }
 #endif
+
+UFBXT_FILE_TEST(max_smoothing_group_overlap)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Sphere001");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	const uint32_t expected_groups[] = {
+		0x1, 0x3, 0x6, 0x8, 0xc, 0x18, 0x20, 0x30, 0x80000000u, 0xffffffffu,
+	};
+	bool expected_seen[ufbxt_arraycount(expected_groups)] = { false };
+	size_t zero_count = 0;
+
+	ufbxt_assert(mesh->face_smoothing_mask.count == mesh->num_faces);
+	for (size_t face_ix = 0; face_ix < mesh->num_faces; face_ix++) {
+		uint32_t mask = mesh->face_smoothing_mask.data[face_ix];
+		if (mask == 0) {
+			zero_count++;
+			continue;
+		}
+
+		for (size_t i = 0; i < ufbxt_arraycount(expected_groups); i++) {
+			if (mask == expected_groups[i]) {
+				ufbxt_assert(!expected_seen[i]);
+				expected_seen[i] = true;
+				break;
+			}
+		}
+	}
+
+	ufbxt_assert(zero_count == 32 - ufbxt_arraycount(expected_groups));
+	for (size_t i = 0; i < ufbxt_arraycount(expected_groups); i++) {
+		ufbxt_assert(expected_seen[i]);
+	}
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_ANGLE);
+}
+#endif
