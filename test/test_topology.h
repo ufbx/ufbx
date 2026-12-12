@@ -2,7 +2,7 @@
 #define UFBXT_TEST_GROUP "topology"
 
 #if UFBXT_IMPL
-void ufbxt_check_generated_normals(ufbx_mesh *mesh, ufbxt_diff_error *err, size_t expected_normals)
+void ufbxt_check_generated_normals(ufbx_mesh *mesh, ufbxt_diff_error *err, size_t expected_normals, ufbx_normal_weighting weighting)
 {
 	ufbx_topo_edge *topo = calloc(mesh->num_indices, sizeof(ufbx_topo_edge));
 	ufbxt_assert(topo);
@@ -17,7 +17,7 @@ void ufbxt_check_generated_normals(ufbx_mesh *mesh, ufbxt_diff_error *err, size_
 	}
 
 	ufbx_vec3 *normals = calloc(num_normals, sizeof(ufbx_vec3));
-	ufbx_compute_normals(mesh, &mesh->vertex_position, normal_indices, mesh->num_indices, normals, num_normals);
+	ufbx_compute_normals(mesh, &mesh->vertex_position, normal_indices, mesh->num_indices, normals, num_normals, weighting);
 
 	ufbx_vertex_vec3 new_normals = { 0 };
 	new_normals.exists = true;
@@ -45,7 +45,7 @@ UFBXT_FILE_TEST(maya_edge_smoothing)
 	ufbx_node *node = ufbx_find_node(scene, "pCube1");
 	ufbxt_assert(node && node->mesh);
 	ufbx_mesh *mesh = node->mesh;
-	ufbxt_check_generated_normals(mesh, err, 16);
+	ufbxt_check_generated_normals(mesh, err, 16, UFBX_NORMAL_WEIGHTING_AREA);
 }
 #endif
 
@@ -55,7 +55,7 @@ UFBXT_FILE_TEST(maya_no_smoothing)
 	ufbx_node *node = ufbx_find_node(scene, "pCube1");
 	ufbxt_assert(node && node->mesh);
 	ufbx_mesh *mesh = node->mesh;
-	ufbxt_check_generated_normals(mesh, err, 16);
+	ufbxt_check_generated_normals(mesh, err, 16, UFBX_NORMAL_WEIGHTING_AREA);
 }
 #endif
 
@@ -65,7 +65,7 @@ UFBXT_FILE_TEST(maya_planar_ngon)
 	ufbx_node *node = ufbx_find_node(scene, "pDisc1");
 	ufbxt_assert(node && node->mesh);
 	ufbx_mesh *mesh = node->mesh;
-	ufbxt_check_generated_normals(mesh, err, 0);
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_AREA);
 }
 #endif
 
@@ -813,3 +813,13 @@ UFBXT_FILE_TEST_ALT(subsurf_interpolate_ignore, maya_cube)
 }
 #endif
 
+UFBXT_FILE_TEST(blender_511_smooth_suzanne)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Suzanne");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_ANGLE);
+}
+#endif
