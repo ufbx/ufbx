@@ -28882,7 +28882,14 @@ static bool ufbxi_is_edge_smooth(const ufbx_mesh *mesh, const ufbx_topo_edge *to
 		if (edge != UFBX_NO_INDEX && mesh->edge_smoothing.data[edge]) return true;
 	}
 
-	if (mesh->face_smoothing.data) {
+	if (mesh->face_smoothing_mask.data) {
+		uint32_t twin = topo[index].twin;
+		if (twin != UFBX_NO_INDEX) {
+			const uint32_t self_mask = mesh->face_smoothing_mask.data[topo[index].face];
+			const uint32_t twin_mask = mesh->face_smoothing_mask.data[topo[twin].face];
+			if ((self_mask & twin_mask) != 0) return true;
+		}
+	} else if (mesh->face_smoothing.data) {
 		if (mesh->face_smoothing.data[topo[index].face]) return true;
 		uint32_t twin = topo[index].twin;
 		if (twin != UFBX_NO_INDEX) {
