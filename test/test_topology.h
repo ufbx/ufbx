@@ -868,6 +868,28 @@ UFBXT_FILE_TEST(maya_suzanne_normals_unweighted)
 }
 #endif
 
+UFBXT_FILE_TEST(maya_normal_spike_angle)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "pPlane1");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_ANGLE);
+}
+#endif
+
+UFBXT_FILE_TEST(maya_normal_spike_angle_area)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "pPlane1");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_ANGLE_AND_AREA);
+}
+#endif
+
 UFBXT_FILE_TEST(max_smoothing_group_single)
 #if UFBXT_IMPL
 {
