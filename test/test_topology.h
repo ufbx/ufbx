@@ -823,3 +823,44 @@ UFBXT_FILE_TEST(blender_511_smooth_suzanne)
 	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_ANGLE);
 }
 #endif
+
+UFBXT_FILE_TEST(max_smoothing_group_single)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Sphere001");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	ufbxt_assert(mesh->face_smoothing_mask.count == mesh->num_faces);
+
+	// Smoothing groups should form a ring
+	uint32_t counts[32] = { 0 };
+	uint32_t bottom_count = 0;
+	for (size_t i = 0; i < mesh->num_faces; i++) {
+		ufbx_face face = mesh->faces.data[i];
+		ufbx_vec3 normal = ufbx_get_weighted_face_normal(&mesh->vertex_position, face);
+		uint32_t mask = mesh->face_smoothing_mask.data[i];
+
+		if (normal.z <= 0.0f) {
+			bottom_count++;
+			ufbxt_assert(mask == 0);
+			continue;
+		}
+
+		double angle = atan2(-normal.x, normal.y);
+		double pi = 3.141592653589793;
+		double group = (angle + pi) / (pi * 2.0) * 32 - 0.5;
+		uint32_t bit = (uint32_t)round(group);
+		ufbxt_assert(bit < 32);
+		ufbxt_assert(mask == 1u << bit);
+		counts[bit]++;
+	}
+
+	ufbxt_assert(bottom_count == 32);
+	for (uint32_t i = 0; i < 32; i++) {
+		ufbxt_assert(counts[i] == 8);
+	}
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_ANGLE);
+}
+#endif
