@@ -32700,7 +32700,7 @@ ufbx_abi void ufbx_catch_compute_normals(ufbx_panic *panic, const ufbx_mesh *mes
 	for (size_t fi = 0; fi < mesh->num_faces; fi++) {
 		ufbx_face face = mesh->faces.data[fi];
 		ufbx_vec3 normal = ufbx_get_weighted_face_normal(positions, face);
-		if (weighting == UFBX_NORMAL_WEIGHTING_ANGLE) {
+		if (weighting == UFBX_NORMAL_WEIGHTING_ANGLE || weighting == UFBX_NORMAL_WEIGHTING_UNIFORM) {
 			normal = ufbxi_normalize3(normal);
 			if (ufbxi_is_vec3_zero(normal)) continue;
 		}
@@ -32711,9 +32711,9 @@ ufbx_abi void ufbx_catch_compute_normals(ufbx_panic *panic, const ufbx_mesh *mes
 			if (ufbxi_panicf(panic, index < num_normals, "Normal index (%u) out of bounds (%zu) at %zu", index, num_normals, ix)) return;
 
 			ufbx_vec3 *n = &normals[index];
-			if (weighting == UFBX_NORMAL_WEIGHTING_AREA) {
+			if (weighting == UFBX_NORMAL_WEIGHTING_AREA || weighting == UFBX_NORMAL_WEIGHTING_UNIFORM) {
 				*n = ufbxi_add3(*n, normal);
-			} else if (weighting == UFBX_NORMAL_WEIGHTING_ANGLE) {
+			} else if (weighting == UFBX_NORMAL_WEIGHTING_ANGLE || weighting == UFBX_NORMAL_WEIGHTING_ANGLE_AND_AREA) {
 				ufbx_vec3 pos = ufbx_get_vertex_vec3(positions, face.index_begin + ix);
 				ufbx_vec3 a = ufbxi_normalize3(ufbxi_sub3(pos, ufbx_get_vertex_vec3(positions, face.index_begin + (ix + face.num_indices - 1) % face.num_indices)));
 				ufbx_vec3 b = ufbxi_normalize3(ufbxi_sub3(pos, ufbx_get_vertex_vec3(positions, face.index_begin + (ix + face.num_indices + 1) % face.num_indices)));
@@ -32722,6 +32722,8 @@ ufbx_abi void ufbx_catch_compute_normals(ufbx_panic *panic, const ufbx_mesh *mes
 					double angle = ufbx_acos(dot);
 					*n = ufbxi_add3(*n, ufbxi_mul3(normal, (ufbx_real)angle));
 				}
+			} else {
+				ufbxi_unreachable("bad weighting");
 			}
 		}
 	}

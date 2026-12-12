@@ -824,6 +824,50 @@ UFBXT_FILE_TEST(blender_511_smooth_suzanne)
 }
 #endif
 
+UFBXT_FILE_TEST(maya_suzanne_normals_default)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Suzanne");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_ANGLE_AND_AREA);
+}
+#endif
+
+UFBXT_FILE_TEST(maya_suzanne_normals_area)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Suzanne");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_AREA);
+}
+#endif
+
+UFBXT_FILE_TEST(maya_suzanne_normals_angle)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Suzanne");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_ANGLE);
+}
+#endif
+
+UFBXT_FILE_TEST(maya_suzanne_normals_unweighted)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Suzanne");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_UNIFORM);
+}
+#endif
+
 UFBXT_FILE_TEST(max_smoothing_group_single)
 #if UFBXT_IMPL
 {
