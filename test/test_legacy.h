@@ -322,3 +322,29 @@ UFBXT_FILE_TEST(max2009_cube_anim)
 	}
 }
 #endif
+
+UFBXT_FILE_TEST_OPTS_FLAGS(motionbuilder7_cube, ufbxt_retain_dom_opts, UFBXT_FILE_TEST_FLAG_ALLOW_INVALID_UNICODE)
+#if UFBXT_IMPL
+{
+	// MotionBuilder 7 has some nodes names that contain spaces
+	ufbx_dom_node *dom = scene->dom_root;
+	ufbxt_assert(dom);
+
+	ufbx_dom_node *version5 = ufbx_dom_find(dom, "Version5");
+	ufbxt_assert(version5);
+
+	ufbx_dom_node *tts = ufbx_dom_find(version5, "Transport Tool Settings");
+	ufbxt_assert(tts);
+
+	ufbx_dom_node *zbs = ufbx_dom_find(tts, "ZoomBar Settings");
+	ufbxt_assert(zbs);
+
+	ufbx_dom_node *take = ufbx_dom_find(zbs, "Take 001");
+	ufbxt_assert(take);
+
+	ufbx_dom_node *zoom = ufbx_dom_find(take, "ZoomWindowTime");
+	ufbxt_assert(zoom->values.count == 2);
+	ufbxt_assert(zoom->values.data[0].value_int == 57732697500);
+	ufbxt_assert(zoom->values.data[1].value_int == 173198092500);
+}
+#endif
