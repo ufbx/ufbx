@@ -1,3 +1,10 @@
+### v0.25.0 (2026-12-13)
+> `ufbx-rust 0.11.8`, `ufbx-python 0.0.12`
+
+- Added `ufbx_normal_weighting` to control normal generation weighting (area, angle, area+angle, uniform)
+- `ufbx_compute_normals()` requires explicit weighting, use `UFBX_NORMAL_WEIGHTING_AREA` for the previous default behavior.
+- Generating normals now accounts for `face_smoothing_mask` properly
+
 ### v0.24.0 (2026-12-06)
 > `ufbx-rust 0.11.7`, `ufbx-python 0.0.11`
 

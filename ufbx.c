@@ -874,7 +874,7 @@ enum { UFBX_MAXIMUM_ALIGNMENT = sizeof(void*) > 8 ? sizeof(void*) : 8 };
 
 // -- Version
 
-#define UFBX_SOURCE_VERSION ufbx_pack_version(0, 24, 0)
+#define UFBX_SOURCE_VERSION ufbx_pack_version(0, 25, 0)
 ufbx_abi_data_def const uint32_t ufbx_source_version = UFBX_SOURCE_VERSION;
 
 ufbx_static_assert(source_header_version, UFBX_SOURCE_VERSION/1000u == UFBX_HEADER_VERSION/1000u);
@@ -20443,7 +20443,7 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_finalize_lod_group(ufbxi_context
 	return 1;
 }
 
-ufbxi_nodiscard ufbxi_noinline static int ufbxi_generate_normals(ufbxi_context *uc, ufbx_mesh *mesh)
+ufbxi_nodiscard ufbxi_noinline static int ufbxi_generate_normals(ufbxi_context *uc, ufbx_mesh *mesh, ufbx_normal_weighting weighting)
 {
 	size_t num_indices = mesh->num_indices;
 
@@ -20468,7 +20468,7 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_generate_normals(ufbxi_context *
 	normal_data[0] = ufbx_zero_vec3;
 	normal_data++;
 
-	ufbx_compute_normals(mesh, &mesh->vertex_position, normal_indices, num_indices, normal_data, num_normals);
+	ufbx_compute_normals(mesh, &mesh->vertex_position, normal_indices, num_indices, normal_data, num_normals, weighting);
 
 	mesh->vertex_normal.exists = true;
 	mesh->vertex_normal.values.data = normal_data;
@@ -22143,7 +22143,7 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_finalize_scene(ufbxi_context *uc
 
 			// Generate normals if necessary
 			if (!mesh->vertex_normal.exists && uc->opts.generate_missing_normals) {
-				ufbxi_check(ufbxi_generate_normals(uc, mesh));
+				ufbxi_check(ufbxi_generate_normals(uc, mesh, uc->opts.normal_weighting));
 			}
 
 			// Assign first UV and color sets as the "canonical" ones
@@ -25141,7 +25141,7 @@ static ufbxi_forceinline double ufbxi_find_cubic_bezier_t(double p1, double p2, 
 }
 
 ufbxi_nodiscard static ufbxi_noinline int ufbxi_evaluate_skinning(ufbx_scene *scene, ufbx_error *error, ufbxi_buf *buf_result, ufbxi_buf *buf_tmp,
-	double time, bool load_caches, ufbx_geometry_cache_data_opts *cache_opts)
+	double time, bool load_caches, ufbx_geometry_cache_data_opts *cache_opts, ufbx_normal_weighting normal_weighting)
 {
 #if UFBXI_FEATURE_SKINNING_EVALUATION
 	size_t max_skinned_indices = 0;
@@ -25236,7 +25236,7 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_evaluate_skinning(ufbx_scene *sc
 			normal_data[0] = ufbx_zero_vec3;
 			normal_data++;
 
-			ufbx_compute_normals(mesh, &mesh->skinned_position, normal_indices, num_indices, normal_data, num_normals);
+			ufbx_compute_normals(mesh, &mesh->skinned_position, normal_indices, num_indices, normal_data, num_normals, normal_weighting);
 
 			mesh->generated_normals = true;
 			mesh->skinned_normal.exists = true;
@@ -25449,7 +25449,7 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_load_imp(ufbxi_context *uc)
 		ufbx_geometry_cache_data_opts cache_opts = { 0 };
 		cache_opts.open_file_cb = uc->opts.open_file_cb;
 		ufbxi_check(ufbxi_evaluate_skinning(&uc->scene, &uc->error, &uc->result, &uc->tmp,
-			0.0, uc->opts.load_external_files && uc->opts.evaluate_caches, &cache_opts));
+			0.0, uc->opts.load_external_files && uc->opts.evaluate_caches, &cache_opts, uc->opts.normal_weighting));
 	}
 
 	// Pop warnings to metadata
@@ -26495,7 +26495,7 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_evaluate_imp(ufbxi_eval_context 
 		ufbx_geometry_cache_data_opts cache_opts = { 0 };
 		cache_opts.open_file_cb = ec->opts.open_file_cb;
 		ufbxi_check_err(&ec->error, ufbxi_evaluate_skinning(&ec->scene, &ec->error, &ec->result, &ec->tmp,
-			ec->time, ec->opts.load_external_files && ec->opts.evaluate_caches, &cache_opts));
+			ec->time, ec->opts.load_external_files && ec->opts.evaluate_caches, &cache_opts, ec->opts.normal_weighting));
 	}
 
 	// Retain the scene, this must be the final allocation as we copy
@@ -28304,7 +28304,8 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_tessellate_nurbs_surface_imp(ufb
 	mesh->generated_normals = true;
 	ufbx_compute_normals(mesh, &mesh->vertex_position,
 		mesh->vertex_normal.indices.data, mesh->vertex_normal.indices.count,
-		mesh->vertex_normal.values.data, mesh->vertex_normal.values.count);
+		mesh->vertex_normal.values.data, mesh->vertex_normal.values.count,
+		tc->opts.normal_weighting);
 
 	if (surface->flip_normals) {
 		ufbxi_nounroll ufbxi_for_list(ufbx_vec3, normal, mesh->vertex_normal.values) {
@@ -28882,7 +28883,14 @@ static bool ufbxi_is_edge_smooth(const ufbx_mesh *mesh, const ufbx_topo_edge *to
 		if (edge != UFBX_NO_INDEX && mesh->edge_smoothing.data[edge]) return true;
 	}
 
-	if (mesh->face_smoothing.data) {
+	if (mesh->face_smoothing_mask.data) {
+		uint32_t twin = topo[index].twin;
+		if (twin != UFBX_NO_INDEX) {
+			const uint32_t self_mask = mesh->face_smoothing_mask.data[topo[index].face];
+			const uint32_t twin_mask = mesh->face_smoothing_mask.data[topo[twin].face];
+			if ((self_mask & twin_mask) != 0) return true;
+		}
+	} else if (mesh->face_smoothing.data) {
 		if (mesh->face_smoothing.data[topo[index].face]) return true;
 		uint32_t twin = topo[index].twin;
 		if (twin != UFBX_NO_INDEX) {
@@ -30094,7 +30102,7 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_subdivide_mesh_imp(ufbxi_subdivi
 		normal_data[0] = ufbx_zero_vec3;
 		normal_data++;
 
-		ufbx_compute_normals(mesh, &mesh->skinned_position, normal_indices, mesh->num_indices, normal_data, num_normals);
+		ufbx_compute_normals(mesh, &mesh->skinned_position, normal_indices, mesh->num_indices, normal_data, num_normals, sc->opts.normal_weighting);
 
 		mesh->generated_normals = true;
 		mesh->vertex_normal.exists = true;
@@ -32683,7 +32691,7 @@ ufbx_abi size_t ufbx_generate_normal_mapping(const ufbx_mesh *mesh, const ufbx_t
 	return ufbx_catch_generate_normal_mapping(NULL, mesh, topo, num_topo, normal_indices, num_normal_indices, assume_smooth);
 }
 
-ufbx_abi void ufbx_catch_compute_normals(ufbx_panic *panic, const ufbx_mesh *mesh, const ufbx_vertex_vec3 *positions, const uint32_t *normal_indices, size_t num_normal_indices, ufbx_vec3 *normals, size_t num_normals)
+ufbx_abi void ufbx_catch_compute_normals(ufbx_panic *panic, const ufbx_mesh *mesh, const ufbx_vertex_vec3 *positions, const uint32_t *normal_indices, size_t num_normal_indices, ufbx_vec3 *normals, size_t num_normals, ufbx_normal_weighting weighting)
 {
 	if (ufbxi_panicf(panic, num_normal_indices >= mesh->num_indices, "Expected at least mesh.num_indices (%zu), got %zu", mesh->num_indices, num_normal_indices)) return;
 
@@ -32692,13 +32700,31 @@ ufbx_abi void ufbx_catch_compute_normals(ufbx_panic *panic, const ufbx_mesh *mes
 	for (size_t fi = 0; fi < mesh->num_faces; fi++) {
 		ufbx_face face = mesh->faces.data[fi];
 		ufbx_vec3 normal = ufbx_get_weighted_face_normal(positions, face);
+		if (weighting == UFBX_NORMAL_WEIGHTING_ANGLE || weighting == UFBX_NORMAL_WEIGHTING_UNIFORM) {
+			normal = ufbxi_normalize3(normal);
+			if (ufbxi_is_vec3_zero(normal)) continue;
+		}
+
 		for (size_t ix = 0; ix < face.num_indices; ix++) {
 			uint32_t index = normal_indices[face.index_begin + ix];
 
 			if (ufbxi_panicf(panic, index < num_normals, "Normal index (%u) out of bounds (%zu) at %zu", index, num_normals, ix)) return;
 
 			ufbx_vec3 *n = &normals[index];
-			*n = ufbxi_add3(*n, normal);
+			if (weighting == UFBX_NORMAL_WEIGHTING_AREA || weighting == UFBX_NORMAL_WEIGHTING_UNIFORM) {
+				*n = ufbxi_add3(*n, normal);
+			} else if (weighting == UFBX_NORMAL_WEIGHTING_ANGLE || weighting == UFBX_NORMAL_WEIGHTING_ANGLE_AND_AREA) {
+				ufbx_vec3 pos = ufbx_get_vertex_vec3(positions, face.index_begin + ix);
+				ufbx_vec3 a = ufbxi_normalize3(ufbxi_sub3(pos, ufbx_get_vertex_vec3(positions, face.index_begin + (ix + face.num_indices - 1) % face.num_indices)));
+				ufbx_vec3 b = ufbxi_normalize3(ufbxi_sub3(pos, ufbx_get_vertex_vec3(positions, face.index_begin + (ix + face.num_indices + 1) % face.num_indices)));
+				if (!ufbxi_is_vec3_zero(a) && !ufbxi_is_vec3_zero(b)) {
+					double dot = ufbx_fmin(ufbx_fmax(ufbxi_dot3(a, b), -1.0f), 1.0f);
+					double angle = ufbx_acos(dot);
+					*n = ufbxi_add3(*n, ufbxi_mul3(normal, (ufbx_real)angle));
+				}
+			} else {
+				ufbxi_unreachable("bad weighting");
+			}
 		}
 	}
 
@@ -32712,9 +32738,9 @@ ufbx_abi void ufbx_catch_compute_normals(ufbx_panic *panic, const ufbx_mesh *mes
 	}
 }
 
-ufbx_abi void ufbx_compute_normals(const ufbx_mesh *mesh, const ufbx_vertex_vec3 *positions, const uint32_t *normal_indices, size_t num_normal_indices, ufbx_vec3 *normals, size_t num_normals)
+ufbx_abi void ufbx_compute_normals(const ufbx_mesh *mesh, const ufbx_vertex_vec3 *positions, const uint32_t *normal_indices, size_t num_normal_indices, ufbx_vec3 *normals, size_t num_normals, ufbx_normal_weighting weighting)
 {
-	ufbx_catch_compute_normals(NULL, mesh, positions, normal_indices, num_normal_indices, normals, num_normals);
+	ufbx_catch_compute_normals(NULL, mesh, positions, normal_indices, num_normal_indices, normals, num_normals, weighting);
 }
 
 ufbx_abi ufbx_mesh *ufbx_subdivide_mesh(const ufbx_mesh *mesh, size_t level, const ufbx_subdivide_opts *opts, ufbx_error *error)

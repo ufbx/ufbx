@@ -267,7 +267,7 @@ struct ufbx_converter { };
 // `ufbx_source_version` contains the version of the corresponding source file.
 // HINT: The version can be compared numerically to the result of `ufbx_pack_version()`,
 // for example `#if UFBX_VERSION >= ufbx_pack_version(0, 12, 0)`.
-#define UFBX_HEADER_VERSION ufbx_pack_version(0, 24, 0)
+#define UFBX_HEADER_VERSION ufbx_pack_version(0, 25, 0)
 #define UFBX_VERSION UFBX_HEADER_VERSION
 
 // -- Basic types
@@ -4491,6 +4491,31 @@ typedef enum ufbx_unicode_error_handling UFBX_ENUM_REPR {
 
 UFBX_ENUM_TYPE(ufbx_unicode_error_handling, UFBX_UNICODE_ERROR_HANDLING, UFBX_UNICODE_ERROR_HANDLING_UNSAFE_IGNORE);
 
+typedef enum ufbx_normal_weighting UFBX_ENUM_REPR {
+	// Faces contribute to vertex normals based on their area.
+	// Fast, but can be inaccurate depending on tessellation.
+	UFBX_NORMAL_WEIGHTING_AREA,
+
+	// Faces contribute to vertex normals based on the corner angle.
+	// Slower, but generally higher quality.
+	// Used by Blender, 3ds Max
+	UFBX_NORMAL_WEIGHTING_ANGLE,
+
+	// Faces contribute to vertex normals based on their area and corner angle.
+	// Slower, but generally higher quality.
+	// Used by Maya (by default)
+	UFBX_NORMAL_WEIGHTING_ANGLE_AND_AREA,
+
+	// Faces contribute to vertex normals uniformly.
+	// Fast, and pretty badly behaved, included for matching legacy behavior.
+	// Used by Maya 2012 and earlier (by default)
+	UFBX_NORMAL_WEIGHTING_UNIFORM,
+
+	UFBX_ENUM_FORCE_WIDTH(UFBX_NORMAL_WEIGHTING)
+} ufbx_normal_weighting;
+
+UFBX_ENUM_TYPE(ufbx_normal_weighting, UFBX_NORMAL_WEIGHTING, UFBX_NORMAL_WEIGHTING_UNIFORM);
+
 typedef enum ufbx_baked_key_flags UFBX_FLAG_REPR {
 	// This keyframe represents a constant step from the left side
 	UFBX_BAKED_KEY_STEP_LEFT = 0x1,
@@ -4773,6 +4798,10 @@ typedef struct ufbx_load_opts {
 	// You can see if the normals have been generated from `ufbx_mesh.generated_normals`.
 	bool generate_missing_normals;
 
+	// Weighting for normals generated when `generate_missing_normals` is enabled
+	// or for skinning when `evaluate_skinning` is enabled.
+	ufbx_normal_weighting normal_weighting;
+
 	// Ignore `open_file_cb` when loading the main file.
 	bool open_main_file_with_default;
 
@@ -4958,6 +4987,9 @@ typedef struct ufbx_evaluate_opts {
 
 	// External file callbacks (defaults to stdio.h)
 	ufbx_open_file_cb open_file_cb;
+
+	// Weighting for normals generated when `evaluate_skinning` is enabled
+	ufbx_normal_weighting normal_weighting;
 
 	uint32_t _end_zero;
 } ufbx_evaluate_opts;
@@ -5150,6 +5182,9 @@ typedef struct ufbx_tessellate_surface_opts {
 	// Skip computing `ufbx_mesh.material_parts[]`
 	bool skip_mesh_parts;
 
+	// Weighting for generated normals.
+	ufbx_normal_weighting normal_weighting;
+
 	uint32_t _end_zero;
 } ufbx_tessellate_surface_opts;
 
@@ -5166,6 +5201,9 @@ typedef struct ufbx_subdivide_opts {
 
 	// Do not generate normals
 	bool ignore_normals;
+
+	// Weighting for generated normals.
+	ufbx_normal_weighting normal_weighting;
 
 	// Interpolate existing normals using the subdivision rules
 	// instead of generating new normals
@@ -5690,10 +5728,12 @@ ufbx_abi size_t ufbx_generate_normal_mapping(const ufbx_mesh *mesh,
 // You can use `ufbx_generate_normal_mapping()` to generate the normal indices.
 ufbx_abi void ufbx_catch_compute_normals(ufbx_panic *panic, const ufbx_mesh *mesh, const ufbx_vertex_vec3 *positions,
 	const uint32_t *normal_indices, size_t num_normal_indices,
-	ufbx_vec3 *normals, size_t num_normals);
+	ufbx_vec3 *normals, size_t num_normals,
+	ufbx_normal_weighting weighting);
 ufbx_abi void ufbx_compute_normals(const ufbx_mesh *mesh, const ufbx_vertex_vec3 *positions,
 	const uint32_t *normal_indices, size_t num_normal_indices,
-	ufbx_vec3 *normals, size_t num_normals);
+	ufbx_vec3 *normals, size_t num_normals,
+	ufbx_normal_weighting weighting);
 
 // Subdivide a mesh using the Catmull-Clark subdivision `level` times.
 ufbx_abi ufbx_mesh *ufbx_subdivide_mesh(const ufbx_mesh *mesh, size_t level, const ufbx_subdivide_opts *opts, ufbx_error *error);

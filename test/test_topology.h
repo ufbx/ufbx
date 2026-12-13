@@ -2,7 +2,7 @@
 #define UFBXT_TEST_GROUP "topology"
 
 #if UFBXT_IMPL
-void ufbxt_check_generated_normals(ufbx_mesh *mesh, ufbxt_diff_error *err, size_t expected_normals)
+void ufbxt_check_generated_normals(ufbx_mesh *mesh, ufbxt_diff_error *err, size_t expected_normals, ufbx_normal_weighting weighting)
 {
 	ufbx_topo_edge *topo = calloc(mesh->num_indices, sizeof(ufbx_topo_edge));
 	ufbxt_assert(topo);
@@ -17,7 +17,7 @@ void ufbxt_check_generated_normals(ufbx_mesh *mesh, ufbxt_diff_error *err, size_
 	}
 
 	ufbx_vec3 *normals = calloc(num_normals, sizeof(ufbx_vec3));
-	ufbx_compute_normals(mesh, &mesh->vertex_position, normal_indices, mesh->num_indices, normals, num_normals);
+	ufbx_compute_normals(mesh, &mesh->vertex_position, normal_indices, mesh->num_indices, normals, num_normals, weighting);
 
 	ufbx_vertex_vec3 new_normals = { 0 };
 	new_normals.exists = true;
@@ -45,7 +45,7 @@ UFBXT_FILE_TEST(maya_edge_smoothing)
 	ufbx_node *node = ufbx_find_node(scene, "pCube1");
 	ufbxt_assert(node && node->mesh);
 	ufbx_mesh *mesh = node->mesh;
-	ufbxt_check_generated_normals(mesh, err, 16);
+	ufbxt_check_generated_normals(mesh, err, 16, UFBX_NORMAL_WEIGHTING_AREA);
 }
 #endif
 
@@ -55,7 +55,7 @@ UFBXT_FILE_TEST(maya_no_smoothing)
 	ufbx_node *node = ufbx_find_node(scene, "pCube1");
 	ufbxt_assert(node && node->mesh);
 	ufbx_mesh *mesh = node->mesh;
-	ufbxt_check_generated_normals(mesh, err, 16);
+	ufbxt_check_generated_normals(mesh, err, 16, UFBX_NORMAL_WEIGHTING_AREA);
 }
 #endif
 
@@ -65,7 +65,7 @@ UFBXT_FILE_TEST(maya_planar_ngon)
 	ufbx_node *node = ufbx_find_node(scene, "pDisc1");
 	ufbxt_assert(node && node->mesh);
 	ufbx_mesh *mesh = node->mesh;
-	ufbxt_check_generated_normals(mesh, err, 0);
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_AREA);
 }
 #endif
 
@@ -813,3 +813,159 @@ UFBXT_FILE_TEST_ALT(subsurf_interpolate_ignore, maya_cube)
 }
 #endif
 
+UFBXT_FILE_TEST(blender_511_smooth_suzanne)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Suzanne");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_ANGLE);
+}
+#endif
+
+UFBXT_FILE_TEST(maya_suzanne_normals_default)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Suzanne");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_ANGLE_AND_AREA);
+}
+#endif
+
+UFBXT_FILE_TEST(maya_suzanne_normals_area)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Suzanne");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_AREA);
+}
+#endif
+
+UFBXT_FILE_TEST(maya_suzanne_normals_angle)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Suzanne");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_ANGLE);
+}
+#endif
+
+UFBXT_FILE_TEST(maya_suzanne_normals_unweighted)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Suzanne");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_UNIFORM);
+}
+#endif
+
+UFBXT_FILE_TEST(maya_normal_spike_angle)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "pPlane1");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_ANGLE);
+}
+#endif
+
+UFBXT_FILE_TEST(maya_normal_spike_angle_area)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "pPlane1");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_ANGLE_AND_AREA);
+}
+#endif
+
+UFBXT_FILE_TEST(max_smoothing_group_single)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Sphere001");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	ufbxt_assert(mesh->face_smoothing_mask.count == mesh->num_faces);
+
+	// Smoothing groups should form a ring
+	uint32_t counts[32] = { 0 };
+	uint32_t bottom_count = 0;
+	for (size_t i = 0; i < mesh->num_faces; i++) {
+		ufbx_face face = mesh->faces.data[i];
+		ufbx_vec3 normal = ufbx_get_weighted_face_normal(&mesh->vertex_position, face);
+		uint32_t mask = mesh->face_smoothing_mask.data[i];
+
+		if (normal.z <= 0.0f) {
+			bottom_count++;
+			ufbxt_assert(mask == 0);
+			continue;
+		}
+
+		double angle = atan2(-normal.x, normal.y);
+		double pi = 3.141592653589793;
+		double group = (angle + pi) / (pi * 2.0) * 32 - 0.5;
+		uint32_t bit = (uint32_t)round(group);
+		ufbxt_assert(bit < 32);
+		ufbxt_assert(mask == 1u << bit);
+		counts[bit]++;
+	}
+
+	ufbxt_assert(bottom_count == 32);
+	for (uint32_t i = 0; i < 32; i++) {
+		ufbxt_assert(counts[i] == 8);
+	}
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_ANGLE);
+}
+#endif
+
+UFBXT_FILE_TEST(max_smoothing_group_overlap)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Sphere001");
+	ufbxt_assert(node && node->mesh);
+	ufbx_mesh *mesh = node->mesh;
+
+	const uint32_t expected_groups[] = {
+		0x1, 0x3, 0x6, 0x8, 0xc, 0x18, 0x20, 0x30, 0x80000000u, 0xffffffffu,
+	};
+	bool expected_seen[ufbxt_arraycount(expected_groups)] = { false };
+	size_t zero_count = 0;
+
+	ufbxt_assert(mesh->face_smoothing_mask.count == mesh->num_faces);
+	for (size_t face_ix = 0; face_ix < mesh->num_faces; face_ix++) {
+		uint32_t mask = mesh->face_smoothing_mask.data[face_ix];
+		if (mask == 0) {
+			zero_count++;
+			continue;
+		}
+
+		for (size_t i = 0; i < ufbxt_arraycount(expected_groups); i++) {
+			if (mask == expected_groups[i]) {
+				ufbxt_assert(!expected_seen[i]);
+				expected_seen[i] = true;
+				break;
+			}
+		}
+	}
+
+	ufbxt_assert(zero_count == 32 - ufbxt_arraycount(expected_groups));
+	for (size_t i = 0; i < ufbxt_arraycount(expected_groups); i++) {
+		ufbxt_assert(expected_seen[i]);
+	}
+
+	ufbxt_check_generated_normals(mesh, err, 0, UFBX_NORMAL_WEIGHTING_ANGLE);
+}
+#endif

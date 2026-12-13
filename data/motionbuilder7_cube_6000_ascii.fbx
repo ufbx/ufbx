@@ -1,0 +1,1891 @@
+; FBX 6.0.0 project file
+; Copyright (C) 1997-2005 Systemes Alias Quebec Inc. and/or its licensors.
+; All rights reserved.
+; ----------------------------------------------------
+
+FBXHeaderExtension:  {
+    FBXHeaderVersion: 1003
+    FBXVersion: 6000
+    CurrentCameraResolution:  {
+        CameraName: "Model::Producer Perspective"
+        CameraResolutionMode: "Window Size"
+        CameraResolutionW: 1
+        CameraResolutionH: 1
+    }
+    CreationTimeStamp:  {
+        Version: 1000
+        Year: 2026
+        Month: 12
+        Day: 13
+        Hour: 13
+        Minute: 39
+        Second: 21
+        Millisecond: 303
+    }
+    Creator: "MotionBuilder/MoCap/OnLine version 7.0 build Fri 08/05/2005"
+    OtherFlags:  {
+        FlagPLE: 0
+    }
+}
+CreationTime: "2026-12-13 13:39:21:303"
+Creator: "MotionBuilder/MoCap/OnLine version 7.0 build Fri 08/05/2005"
+
+;Object definitions
+;------------------------------------------------------------------
+
+Definitions:  {
+    Count: 11
+    ObjectType: "Model" {
+        Count: 9
+    }
+    ObjectType: "GlobalShading" {
+        Count: 1
+    }
+    ObjectType: "TimelineXTrack" {
+        Count: 1
+    }
+}
+
+;Object properties
+;------------------------------------------------------------------
+
+Objects:  {
+    Model: "Model::Producer Perspective", "Camera" {
+        Type: "Camera"
+        MultiLayer: 0
+        Properties60:  {
+            Property: "ManipulationMode", "enum", "",0
+            Property: "QuaternionInterpolate", "bool", "",0
+            Property: "Visibility", "Visibility", "A",1
+            Property: "Lcl Translation", "Lcl Translation", "A+",0,0,0
+            Property: "Lcl Rotation", "Lcl Rotation", "A+",0,0,0
+            Property: "Lcl Scaling", "Lcl Scaling", "A+",1,1,1
+            Property: "RotationOffset", "Vector3D", "",0,0,0
+            Property: "RotationPivot", "Vector3D", "",0,0,0
+            Property: "ScalingOffset", "Vector3D", "",0,0,0
+            Property: "ScalingPivot", "Vector3D", "",0,0,0
+            Property: "ScalingPivotUpdateOffset", "Vector3D", "",0,0,0
+            Property: "TranslationActive", "bool", "",0
+            Property: "TranslationMin", "Vector3D", "",0,0,0
+            Property: "TranslationMax", "Vector3D", "",0,0,0
+            Property: "TranslationMinX", "bool", "",0
+            Property: "TranslationMinY", "bool", "",0
+            Property: "TranslationMinZ", "bool", "",0
+            Property: "TranslationMaxX", "bool", "",0
+            Property: "TranslationMaxY", "bool", "",0
+            Property: "TranslationMaxZ", "bool", "",0
+            Property: "RotationOrder", "enum", "",0
+            Property: "RotationSpaceForLimitOnly", "bool", "",0
+            Property: "AxisLen", "double", "",10
+            Property: "PreRotation", "Vector3D", "",0,0,0
+            Property: "PostRotation", "Vector3D", "",0,0,0
+            Property: "RotationActive", "bool", "",0
+            Property: "RotationMin", "Vector3D", "",0,0,0
+            Property: "RotationMax", "Vector3D", "",0,0,0
+            Property: "RotationMinX", "bool", "",0
+            Property: "RotationMinY", "bool", "",0
+            Property: "RotationMinZ", "bool", "",0
+            Property: "RotationMaxX", "bool", "",0
+            Property: "RotationMaxY", "bool", "",0
+            Property: "RotationMaxZ", "bool", "",0
+            Property: "RotationStiffnessX", "double", "",0
+            Property: "RotationStiffnessY", "double", "",0
+            Property: "RotationStiffnessZ", "double", "",0
+            Property: "MinDampRangeX", "double", "",0
+            Property: "MinDampRangeY", "double", "",0
+            Property: "MinDampRangeZ", "double", "",0
+            Property: "MaxDampRangeX", "double", "",0
+            Property: "MaxDampRangeY", "double", "",0
+            Property: "MaxDampRangeZ", "double", "",0
+            Property: "MinDampStrengthX", "double", "",0
+            Property: "MinDampStrengthY", "double", "",0
+            Property: "MinDampStrengthZ", "double", "",0
+            Property: "MaxDampStrengthX", "double", "",0
+            Property: "MaxDampStrengthY", "double", "",0
+            Property: "MaxDampStrengthZ", "double", "",0
+            Property: "PreferedAngleX", "double", "",0
+            Property: "PreferedAngleY", "double", "",0
+            Property: "PreferedAngleZ", "double", "",0
+            Property: "SetPreferedAngle", "Action", "",0
+            Property: "InheritType", "enum", "",0
+            Property: "ScalingActive", "bool", "",0
+            Property: "ScalingMin", "Vector3D", "",1,1,1
+            Property: "ScalingMax", "Vector3D", "",1,1,1
+            Property: "ScalingMinX", "bool", "",0
+            Property: "ScalingMinY", "bool", "",0
+            Property: "ScalingMinZ", "bool", "",0
+            Property: "ScalingMaxX", "bool", "",0
+            Property: "ScalingMaxY", "bool", "",0
+            Property: "ScalingMaxZ", "bool", "",0
+            Property: "GeometricTranslation", "Vector3D", "",0,0,0
+            Property: "GeometricRotation", "Vector3D", "",0,0,0
+            Property: "GeometricScaling", "Vector3D", "",1,1,1
+            Property: "PivotsVisibility", "enum", "",1
+            Property: "RotationLimitsVisibility", "bool", "",0
+            Property: "LocalTranslationRefVisibility", "bool", "",0
+            Property: "RotationRefVisibility", "bool", "",0
+            Property: "RotationAxisVisibility", "bool", "",0
+            Property: "ScalingRefVisibility", "bool", "",0
+            Property: "HierarchicalCenterVisibility", "bool", "",0
+            Property: "GeometricCenterVisibility", "bool", "",0
+            Property: "ReferentialSize", "double", "",12
+            Property: "LookAtProperty", "object", ""
+            Property: "UpVectorProperty", "object", ""
+            Property: "Show", "bool", "",0
+            Property: "Pickable", "bool", "",1
+            Property: "Transformable", "bool", "",1
+            Property: "CullingMode", "enum", "",0
+            Property: "ShowTrajectories", "bool", "",0
+            Property: "NegativePercentShapeSupport", "bool", "",1
+            Property: "Roll", "Roll", "A",0
+            Property: "FieldOfView", "FieldOfView", "A",40
+            Property: "FieldOfViewX", "FieldOfViewX", "A",1
+            Property: "FieldOfViewY", "FieldOfViewY", "A",1
+            Property: "OpticalCenterX", "OpticalCenterX", "A",0
+            Property: "OpticalCenterY", "OpticalCenterY", "A",0
+            Property: "BackgroundColor", "Color", "A",0.63,0.63,0.63
+            Property: "TurnTable", "Number", "A",0
+            Property: "DisplayTurnTableIcon", "bool", "",1
+            Property: "Motion Blur Intensity", "Number", "A",1
+            Property: "UseMotionBlur", "bool", "",0
+            Property: "UseRealTimeMotionBlur", "bool", "",1
+            Property: "FocalLength", "double", "",21.3544934949691
+            Property: "ResolutionMode", "enum", "",0
+            Property: "ApertureMode", "enum", "",2
+            Property: "CameraFormat", "enum", "",0
+            Property: "AspectW", "double", "",1
+            Property: "AspectH", "double", "",1
+            Property: "PixelAspectRatio", "double", "",1
+            Property: "UseFrameColor", "bool", "",0
+            Property: "FrameColor", "ColorRGB", "",0.3,0.3,0.3
+            Property: "ShowName", "bool", "",1
+            Property: "ShowGrid", "bool", "",1
+            Property: "ShowOpticalCenter", "bool", "",0
+            Property: "ShowAzimut", "bool", "",1
+            Property: "ShowTimeCode", "bool", "",0
+            Property: "NearPlane", "double", "",10
+            Property: "FarPlane", "double", "",4000
+            Property: "FilmWidth", "double", "",0.816
+            Property: "FilmHeight", "double", "",0.612
+            Property: "FilmAspectRatio", "double", "",1.33333333333333
+            Property: "FilmSqueezeRatio", "double", "",1
+            Property: "FilmFormatIndex", "enum", "",4
+            Property: "ViewFrustum", "bool", "",1
+            Property: "ViewFrustumNearFarPlane", "bool", "",0
+            Property: "ViewFrustumBackPlaneMode", "enum", "",2
+            Property: "BackPlaneDistance", "double", "",100
+            Property: "BackPlaneDistanceMode", "enum", "",0
+            Property: "ViewCameraToLookAt", "bool", "",1
+            Property: "LockMode", "bool", "",0
+            Property: "LockInterestNavigation", "bool", "",0
+            Property: "FitImage", "bool", "",0
+            Property: "Crop", "bool", "",0
+            Property: "Center", "bool", "",1
+            Property: "KeepRatio", "bool", "",1
+            Property: "BackgroundMode", "enum", "",0
+            Property: "BackgroundAlphaTreshold", "double", "",50
+            Property: "ForegroundTransparent", "bool", "",1
+            Property: "DisplaySafeArea", "bool", "",0
+            Property: "SafeAreaDisplayStyle", "enum", "",1
+            Property: "SafeAreaAspectRatio", "double", "",1.33333333333333
+            Property: "Use2DMagnifierZoom", "bool", "",0
+            Property: "2D Magnifier Zoom", "Number", "A",100
+            Property: "2D Magnifier X", "Number", "A",50
+            Property: "2D Magnifier Y", "Number", "A",50
+            Property: "CameraProjectionType", "enum", "",0
+            Property: "UseRealTimeDOFAndAA", "bool", "",0
+            Property: "UseDepthOfField", "bool", "",0
+            Property: "FocusSource", "enum", "",0
+            Property: "FocusAngle", "double", "",3.5
+            Property: "FocusDistance", "double", "",200
+            Property: "UseAntialiasing", "bool", "",0
+            Property: "AntialiasingIntensity", "double", "",0.77777
+            Property: "UseAccumulationBuffer", "bool", "",0
+            Property: "FrameSamplingCount", "int", "",7
+            Property: "ResetCamera", "Action", "",0
+        }
+        Version: 232
+        TypeFlags: "Camera"
+        Shading: W
+        Culling: "CullingOff"
+        Limits:  {
+            TAuto: 1
+            RAuto: 1
+            SAuto: 1
+        }
+        GeometryVersion: 124
+        FormatName: ""
+        AudioColor: 0,1,0
+        ShowAudio: 0
+        ShowInfoOnMoving: 1
+        Position: 0,2.21448551451958,12.0790118973795
+        LookAt: 0,0,0
+        Up: 0,1,0
+        DisplayMode: 22
+        Roll: 0
+        CameraOrthoZoom: 1
+    }
+    Model: "Model::Producer Front", "Camera" {
+        Type: "Camera"
+        MultiLayer: 0
+        Properties60:  {
+            Property: "ManipulationMode", "enum", "",0
+            Property: "QuaternionInterpolate", "bool", "",0
+            Property: "Visibility", "Visibility", "A",1
+            Property: "Lcl Translation", "Lcl Translation", "A+",0,0,0
+            Property: "Lcl Rotation", "Lcl Rotation", "A+",0,0,0
+            Property: "Lcl Scaling", "Lcl Scaling", "A+",1,1,1
+            Property: "RotationOffset", "Vector3D", "",0,0,0
+            Property: "RotationPivot", "Vector3D", "",0,0,0
+            Property: "ScalingOffset", "Vector3D", "",0,0,0
+            Property: "ScalingPivot", "Vector3D", "",0,0,0
+            Property: "ScalingPivotUpdateOffset", "Vector3D", "",0,0,0
+            Property: "TranslationActive", "bool", "",0
+            Property: "TranslationMin", "Vector3D", "",0,0,0
+            Property: "TranslationMax", "Vector3D", "",0,0,0
+            Property: "TranslationMinX", "bool", "",0
+            Property: "TranslationMinY", "bool", "",0
+            Property: "TranslationMinZ", "bool", "",0
+            Property: "TranslationMaxX", "bool", "",0
+            Property: "TranslationMaxY", "bool", "",0
+            Property: "TranslationMaxZ", "bool", "",0
+            Property: "RotationOrder", "enum", "",0
+            Property: "RotationSpaceForLimitOnly", "bool", "",0
+            Property: "AxisLen", "double", "",10
+            Property: "PreRotation", "Vector3D", "",0,0,0
+            Property: "PostRotation", "Vector3D", "",0,0,0
+            Property: "RotationActive", "bool", "",0
+            Property: "RotationMin", "Vector3D", "",0,0,0
+            Property: "RotationMax", "Vector3D", "",0,0,0
+            Property: "RotationMinX", "bool", "",0
+            Property: "RotationMinY", "bool", "",0
+            Property: "RotationMinZ", "bool", "",0
+            Property: "RotationMaxX", "bool", "",0
+            Property: "RotationMaxY", "bool", "",0
+            Property: "RotationMaxZ", "bool", "",0
+            Property: "RotationStiffnessX", "double", "",0
+            Property: "RotationStiffnessY", "double", "",0
+            Property: "RotationStiffnessZ", "double", "",0
+            Property: "MinDampRangeX", "double", "",0
+            Property: "MinDampRangeY", "double", "",0
+            Property: "MinDampRangeZ", "double", "",0
+            Property: "MaxDampRangeX", "double", "",0
+            Property: "MaxDampRangeY", "double", "",0
+            Property: "MaxDampRangeZ", "double", "",0
+            Property: "MinDampStrengthX", "double", "",0
+            Property: "MinDampStrengthY", "double", "",0
+            Property: "MinDampStrengthZ", "double", "",0
+            Property: "MaxDampStrengthX", "double", "",0
+            Property: "MaxDampStrengthY", "double", "",0
+            Property: "MaxDampStrengthZ", "double", "",0
+            Property: "PreferedAngleX", "double", "",0
+            Property: "PreferedAngleY", "double", "",0
+            Property: "PreferedAngleZ", "double", "",0
+            Property: "SetPreferedAngle", "Action", "",0
+            Property: "InheritType", "enum", "",0
+            Property: "ScalingActive", "bool", "",0
+            Property: "ScalingMin", "Vector3D", "",1,1,1
+            Property: "ScalingMax", "Vector3D", "",1,1,1
+            Property: "ScalingMinX", "bool", "",0
+            Property: "ScalingMinY", "bool", "",0
+            Property: "ScalingMinZ", "bool", "",0
+            Property: "ScalingMaxX", "bool", "",0
+            Property: "ScalingMaxY", "bool", "",0
+            Property: "ScalingMaxZ", "bool", "",0
+            Property: "GeometricTranslation", "Vector3D", "",0,0,0
+            Property: "GeometricRotation", "Vector3D", "",0,0,0
+            Property: "GeometricScaling", "Vector3D", "",1,1,1
+            Property: "PivotsVisibility", "enum", "",1
+            Property: "RotationLimitsVisibility", "bool", "",0
+            Property: "LocalTranslationRefVisibility", "bool", "",0
+            Property: "RotationRefVisibility", "bool", "",0
+            Property: "RotationAxisVisibility", "bool", "",0
+            Property: "ScalingRefVisibility", "bool", "",0
+            Property: "HierarchicalCenterVisibility", "bool", "",0
+            Property: "GeometricCenterVisibility", "bool", "",0
+            Property: "ReferentialSize", "double", "",12
+            Property: "LookAtProperty", "object", ""
+            Property: "UpVectorProperty", "object", ""
+            Property: "Show", "bool", "",0
+            Property: "Pickable", "bool", "",1
+            Property: "Transformable", "bool", "",1
+            Property: "CullingMode", "enum", "",0
+            Property: "ShowTrajectories", "bool", "",0
+            Property: "NegativePercentShapeSupport", "bool", "",1
+            Property: "Roll", "Roll", "A",0
+            Property: "FieldOfView", "FieldOfView", "A",40
+            Property: "FieldOfViewX", "FieldOfViewX", "A",1
+            Property: "FieldOfViewY", "FieldOfViewY", "A",1
+            Property: "OpticalCenterX", "OpticalCenterX", "A",0
+            Property: "OpticalCenterY", "OpticalCenterY", "A",0
+            Property: "BackgroundColor", "Color", "A",0.63,0.63,0.63
+            Property: "TurnTable", "Number", "A",0
+            Property: "DisplayTurnTableIcon", "bool", "",1
+            Property: "Motion Blur Intensity", "Number", "A",1
+            Property: "UseMotionBlur", "bool", "",0
+            Property: "UseRealTimeMotionBlur", "bool", "",1
+            Property: "FocalLength", "double", "",21.3544934949691
+            Property: "ResolutionMode", "enum", "",0
+            Property: "ApertureMode", "enum", "",2
+            Property: "CameraFormat", "enum", "",0
+            Property: "AspectW", "double", "",1
+            Property: "AspectH", "double", "",1
+            Property: "PixelAspectRatio", "double", "",1
+            Property: "UseFrameColor", "bool", "",0
+            Property: "FrameColor", "ColorRGB", "",0.3,0.3,0.3
+            Property: "ShowName", "bool", "",1
+            Property: "ShowGrid", "bool", "",1
+            Property: "ShowOpticalCenter", "bool", "",0
+            Property: "ShowAzimut", "bool", "",1
+            Property: "ShowTimeCode", "bool", "",0
+            Property: "NearPlane", "double", "",1
+            Property: "FarPlane", "double", "",30000
+            Property: "FilmWidth", "double", "",0.816
+            Property: "FilmHeight", "double", "",0.612
+            Property: "FilmAspectRatio", "double", "",1.33333333333333
+            Property: "FilmSqueezeRatio", "double", "",1
+            Property: "FilmFormatIndex", "enum", "",4
+            Property: "ViewFrustum", "bool", "",1
+            Property: "ViewFrustumNearFarPlane", "bool", "",0
+            Property: "ViewFrustumBackPlaneMode", "enum", "",2
+            Property: "BackPlaneDistance", "double", "",100
+            Property: "BackPlaneDistanceMode", "enum", "",0
+            Property: "ViewCameraToLookAt", "bool", "",1
+            Property: "LockMode", "bool", "",0
+            Property: "LockInterestNavigation", "bool", "",0
+            Property: "FitImage", "bool", "",0
+            Property: "Crop", "bool", "",0
+            Property: "Center", "bool", "",1
+            Property: "KeepRatio", "bool", "",1
+            Property: "BackgroundMode", "enum", "",0
+            Property: "BackgroundAlphaTreshold", "double", "",50
+            Property: "ForegroundTransparent", "bool", "",1
+            Property: "DisplaySafeArea", "bool", "",0
+            Property: "SafeAreaDisplayStyle", "enum", "",1
+            Property: "SafeAreaAspectRatio", "double", "",1.33333333333333
+            Property: "Use2DMagnifierZoom", "bool", "",0
+            Property: "2D Magnifier Zoom", "Number", "A",100
+            Property: "2D Magnifier X", "Number", "A",50
+            Property: "2D Magnifier Y", "Number", "A",50
+            Property: "CameraProjectionType", "enum", "",1
+            Property: "UseRealTimeDOFAndAA", "bool", "",0
+            Property: "UseDepthOfField", "bool", "",0
+            Property: "FocusSource", "enum", "",0
+            Property: "FocusAngle", "double", "",3.5
+            Property: "FocusDistance", "double", "",200
+            Property: "UseAntialiasing", "bool", "",0
+            Property: "AntialiasingIntensity", "double", "",0.77777
+            Property: "UseAccumulationBuffer", "bool", "",0
+            Property: "FrameSamplingCount", "int", "",7
+            Property: "ResetCamera", "Action", "",0
+        }
+        Version: 232
+        TypeFlags: "Camera"
+        Shading: W
+        Culling: "CullingOff"
+        Limits:  {
+            TAuto: 1
+            RAuto: 1
+            SAuto: 1
+        }
+        GeometryVersion: 124
+        FormatName: ""
+        AudioColor: 0,1,0
+        ShowAudio: 0
+        ShowInfoOnMoving: 1
+        Position: 0,90,4000
+        LookAt: 0,90,0
+        Up: 0,1,0
+        DisplayMode: 22
+        Roll: 0
+        CameraOrthoZoom: 1
+    }
+    Model: "Model::Producer Back", "Camera" {
+        Type: "Camera"
+        MultiLayer: 0
+        Properties60:  {
+            Property: "ManipulationMode", "enum", "",0
+            Property: "QuaternionInterpolate", "bool", "",0
+            Property: "Visibility", "Visibility", "A",1
+            Property: "Lcl Translation", "Lcl Translation", "A+",0,0,0
+            Property: "Lcl Rotation", "Lcl Rotation", "A+",0,0,0
+            Property: "Lcl Scaling", "Lcl Scaling", "A+",1,1,1
+            Property: "RotationOffset", "Vector3D", "",0,0,0
+            Property: "RotationPivot", "Vector3D", "",0,0,0
+            Property: "ScalingOffset", "Vector3D", "",0,0,0
+            Property: "ScalingPivot", "Vector3D", "",0,0,0
+            Property: "ScalingPivotUpdateOffset", "Vector3D", "",0,0,0
+            Property: "TranslationActive", "bool", "",0
+            Property: "TranslationMin", "Vector3D", "",0,0,0
+            Property: "TranslationMax", "Vector3D", "",0,0,0
+            Property: "TranslationMinX", "bool", "",0
+            Property: "TranslationMinY", "bool", "",0
+            Property: "TranslationMinZ", "bool", "",0
+            Property: "TranslationMaxX", "bool", "",0
+            Property: "TranslationMaxY", "bool", "",0
+            Property: "TranslationMaxZ", "bool", "",0
+            Property: "RotationOrder", "enum", "",0
+            Property: "RotationSpaceForLimitOnly", "bool", "",0
+            Property: "AxisLen", "double", "",10
+            Property: "PreRotation", "Vector3D", "",0,0,0
+            Property: "PostRotation", "Vector3D", "",0,0,0
+            Property: "RotationActive", "bool", "",0
+            Property: "RotationMin", "Vector3D", "",0,0,0
+            Property: "RotationMax", "Vector3D", "",0,0,0
+            Property: "RotationMinX", "bool", "",0
+            Property: "RotationMinY", "bool", "",0
+            Property: "RotationMinZ", "bool", "",0
+            Property: "RotationMaxX", "bool", "",0
+            Property: "RotationMaxY", "bool", "",0
+            Property: "RotationMaxZ", "bool", "",0
+            Property: "RotationStiffnessX", "double", "",0
+            Property: "RotationStiffnessY", "double", "",0
+            Property: "RotationStiffnessZ", "double", "",0
+            Property: "MinDampRangeX", "double", "",0
+            Property: "MinDampRangeY", "double", "",0
+            Property: "MinDampRangeZ", "double", "",0
+            Property: "MaxDampRangeX", "double", "",0
+            Property: "MaxDampRangeY", "double", "",0
+            Property: "MaxDampRangeZ", "double", "",0
+            Property: "MinDampStrengthX", "double", "",0
+            Property: "MinDampStrengthY", "double", "",0
+            Property: "MinDampStrengthZ", "double", "",0
+            Property: "MaxDampStrengthX", "double", "",0
+            Property: "MaxDampStrengthY", "double", "",0
+            Property: "MaxDampStrengthZ", "double", "",0
+            Property: "PreferedAngleX", "double", "",0
+            Property: "PreferedAngleY", "double", "",0
+            Property: "PreferedAngleZ", "double", "",0
+            Property: "SetPreferedAngle", "Action", "",0
+            Property: "InheritType", "enum", "",0
+            Property: "ScalingActive", "bool", "",0
+            Property: "ScalingMin", "Vector3D", "",1,1,1
+            Property: "ScalingMax", "Vector3D", "",1,1,1
+            Property: "ScalingMinX", "bool", "",0
+            Property: "ScalingMinY", "bool", "",0
+            Property: "ScalingMinZ", "bool", "",0
+            Property: "ScalingMaxX", "bool", "",0
+            Property: "ScalingMaxY", "bool", "",0
+            Property: "ScalingMaxZ", "bool", "",0
+            Property: "GeometricTranslation", "Vector3D", "",0,0,0
+            Property: "GeometricRotation", "Vector3D", "",0,0,0
+            Property: "GeometricScaling", "Vector3D", "",1,1,1
+            Property: "PivotsVisibility", "enum", "",1
+            Property: "RotationLimitsVisibility", "bool", "",0
+            Property: "LocalTranslationRefVisibility", "bool", "",0
+            Property: "RotationRefVisibility", "bool", "",0
+            Property: "RotationAxisVisibility", "bool", "",0
+            Property: "ScalingRefVisibility", "bool", "",0
+            Property: "HierarchicalCenterVisibility", "bool", "",0
+            Property: "GeometricCenterVisibility", "bool", "",0
+            Property: "ReferentialSize", "double", "",12
+            Property: "LookAtProperty", "object", ""
+            Property: "UpVectorProperty", "object", ""
+            Property: "Show", "bool", "",0
+            Property: "Pickable", "bool", "",1
+            Property: "Transformable", "bool", "",1
+            Property: "CullingMode", "enum", "",0
+            Property: "ShowTrajectories", "bool", "",0
+            Property: "NegativePercentShapeSupport", "bool", "",1
+            Property: "Roll", "Roll", "A",0
+            Property: "FieldOfView", "FieldOfView", "A",40
+            Property: "FieldOfViewX", "FieldOfViewX", "A",1
+            Property: "FieldOfViewY", "FieldOfViewY", "A",1
+            Property: "OpticalCenterX", "OpticalCenterX", "A",0
+            Property: "OpticalCenterY", "OpticalCenterY", "A",0
+            Property: "BackgroundColor", "Color", "A",0.63,0.63,0.63
+            Property: "TurnTable", "Number", "A",0
+            Property: "DisplayTurnTableIcon", "bool", "",1
+            Property: "Motion Blur Intensity", "Number", "A",1
+            Property: "UseMotionBlur", "bool", "",0
+            Property: "UseRealTimeMotionBlur", "bool", "",1
+            Property: "FocalLength", "double", "",21.3544934949691
+            Property: "ResolutionMode", "enum", "",0
+            Property: "ApertureMode", "enum", "",2
+            Property: "CameraFormat", "enum", "",0
+            Property: "AspectW", "double", "",1
+            Property: "AspectH", "double", "",1
+            Property: "PixelAspectRatio", "double", "",1
+            Property: "UseFrameColor", "bool", "",0
+            Property: "FrameColor", "ColorRGB", "",0.3,0.3,0.3
+            Property: "ShowName", "bool", "",1
+            Property: "ShowGrid", "bool", "",1
+            Property: "ShowOpticalCenter", "bool", "",0
+            Property: "ShowAzimut", "bool", "",1
+            Property: "ShowTimeCode", "bool", "",0
+            Property: "NearPlane", "double", "",1
+            Property: "FarPlane", "double", "",30000
+            Property: "FilmWidth", "double", "",0.816
+            Property: "FilmHeight", "double", "",0.612
+            Property: "FilmAspectRatio", "double", "",1.33333333333333
+            Property: "FilmSqueezeRatio", "double", "",1
+            Property: "FilmFormatIndex", "enum", "",4
+            Property: "ViewFrustum", "bool", "",1
+            Property: "ViewFrustumNearFarPlane", "bool", "",0
+            Property: "ViewFrustumBackPlaneMode", "enum", "",2
+            Property: "BackPlaneDistance", "double", "",100
+            Property: "BackPlaneDistanceMode", "enum", "",0
+            Property: "ViewCameraToLookAt", "bool", "",1
+            Property: "LockMode", "bool", "",0
+            Property: "LockInterestNavigation", "bool", "",0
+            Property: "FitImage", "bool", "",0
+            Property: "Crop", "bool", "",0
+            Property: "Center", "bool", "",1
+            Property: "KeepRatio", "bool", "",1
+            Property: "BackgroundMode", "enum", "",0
+            Property: "BackgroundAlphaTreshold", "double", "",50
+            Property: "ForegroundTransparent", "bool", "",1
+            Property: "DisplaySafeArea", "bool", "",0
+            Property: "SafeAreaDisplayStyle", "enum", "",1
+            Property: "SafeAreaAspectRatio", "double", "",1.33333333333333
+            Property: "Use2DMagnifierZoom", "bool", "",0
+            Property: "2D Magnifier Zoom", "Number", "A",100
+            Property: "2D Magnifier X", "Number", "A",50
+            Property: "2D Magnifier Y", "Number", "A",50
+            Property: "CameraProjectionType", "enum", "",1
+            Property: "UseRealTimeDOFAndAA", "bool", "",0
+            Property: "UseDepthOfField", "bool", "",0
+            Property: "FocusSource", "enum", "",0
+            Property: "FocusAngle", "double", "",3.5
+            Property: "FocusDistance", "double", "",200
+            Property: "UseAntialiasing", "bool", "",0
+            Property: "AntialiasingIntensity", "double", "",0.77777
+            Property: "UseAccumulationBuffer", "bool", "",0
+            Property: "FrameSamplingCount", "int", "",7
+            Property: "ResetCamera", "Action", "",0
+        }
+        Version: 232
+        TypeFlags: "Camera"
+        Shading: W
+        Culling: "CullingOff"
+        Limits:  {
+            TAuto: 1
+            RAuto: 1
+            SAuto: 1
+        }
+        GeometryVersion: 124
+        FormatName: ""
+        AudioColor: 0,1,0
+        ShowAudio: 0
+        ShowInfoOnMoving: 1
+        Position: 0,90,-4000
+        LookAt: 0,90,0
+        Up: 0,1,0
+        DisplayMode: 22
+        Roll: 0
+        CameraOrthoZoom: 1
+    }
+    Model: "Model::Producer Right", "Camera" {
+        Type: "Camera"
+        MultiLayer: 0
+        Properties60:  {
+            Property: "ManipulationMode", "enum", "",0
+            Property: "QuaternionInterpolate", "bool", "",0
+            Property: "Visibility", "Visibility", "A",1
+            Property: "Lcl Translation", "Lcl Translation", "A+",0,0,0
+            Property: "Lcl Rotation", "Lcl Rotation", "A+",0,0,0
+            Property: "Lcl Scaling", "Lcl Scaling", "A+",1,1,1
+            Property: "RotationOffset", "Vector3D", "",0,0,0
+            Property: "RotationPivot", "Vector3D", "",0,0,0
+            Property: "ScalingOffset", "Vector3D", "",0,0,0
+            Property: "ScalingPivot", "Vector3D", "",0,0,0
+            Property: "ScalingPivotUpdateOffset", "Vector3D", "",0,0,0
+            Property: "TranslationActive", "bool", "",0
+            Property: "TranslationMin", "Vector3D", "",0,0,0
+            Property: "TranslationMax", "Vector3D", "",0,0,0
+            Property: "TranslationMinX", "bool", "",0
+            Property: "TranslationMinY", "bool", "",0
+            Property: "TranslationMinZ", "bool", "",0
+            Property: "TranslationMaxX", "bool", "",0
+            Property: "TranslationMaxY", "bool", "",0
+            Property: "TranslationMaxZ", "bool", "",0
+            Property: "RotationOrder", "enum", "",0
+            Property: "RotationSpaceForLimitOnly", "bool", "",0
+            Property: "AxisLen", "double", "",10
+            Property: "PreRotation", "Vector3D", "",0,0,0
+            Property: "PostRotation", "Vector3D", "",0,0,0
+            Property: "RotationActive", "bool", "",0
+            Property: "RotationMin", "Vector3D", "",0,0,0
+            Property: "RotationMax", "Vector3D", "",0,0,0
+            Property: "RotationMinX", "bool", "",0
+            Property: "RotationMinY", "bool", "",0
+            Property: "RotationMinZ", "bool", "",0
+            Property: "RotationMaxX", "bool", "",0
+            Property: "RotationMaxY", "bool", "",0
+            Property: "RotationMaxZ", "bool", "",0
+            Property: "RotationStiffnessX", "double", "",0
+            Property: "RotationStiffnessY", "double", "",0
+            Property: "RotationStiffnessZ", "double", "",0
+            Property: "MinDampRangeX", "double", "",0
+            Property: "MinDampRangeY", "double", "",0
+            Property: "MinDampRangeZ", "double", "",0
+            Property: "MaxDampRangeX", "double", "",0
+            Property: "MaxDampRangeY", "double", "",0
+            Property: "MaxDampRangeZ", "double", "",0
+            Property: "MinDampStrengthX", "double", "",0
+            Property: "MinDampStrengthY", "double", "",0
+            Property: "MinDampStrengthZ", "double", "",0
+            Property: "MaxDampStrengthX", "double", "",0
+            Property: "MaxDampStrengthY", "double", "",0
+            Property: "MaxDampStrengthZ", "double", "",0
+            Property: "PreferedAngleX", "double", "",0
+            Property: "PreferedAngleY", "double", "",0
+            Property: "PreferedAngleZ", "double", "",0
+            Property: "SetPreferedAngle", "Action", "",0
+            Property: "InheritType", "enum", "",0
+            Property: "ScalingActive", "bool", "",0
+            Property: "ScalingMin", "Vector3D", "",1,1,1
+            Property: "ScalingMax", "Vector3D", "",1,1,1
+            Property: "ScalingMinX", "bool", "",0
+            Property: "ScalingMinY", "bool", "",0
+            Property: "ScalingMinZ", "bool", "",0
+            Property: "ScalingMaxX", "bool", "",0
+            Property: "ScalingMaxY", "bool", "",0
+            Property: "ScalingMaxZ", "bool", "",0
+            Property: "GeometricTranslation", "Vector3D", "",0,0,0
+            Property: "GeometricRotation", "Vector3D", "",0,0,0
+            Property: "GeometricScaling", "Vector3D", "",1,1,1
+            Property: "PivotsVisibility", "enum", "",1
+            Property: "RotationLimitsVisibility", "bool", "",0
+            Property: "LocalTranslationRefVisibility", "bool", "",0
+            Property: "RotationRefVisibility", "bool", "",0
+            Property: "RotationAxisVisibility", "bool", "",0
+            Property: "ScalingRefVisibility", "bool", "",0
+            Property: "HierarchicalCenterVisibility", "bool", "",0
+            Property: "GeometricCenterVisibility", "bool", "",0
+            Property: "ReferentialSize", "double", "",12
+            Property: "LookAtProperty", "object", ""
+            Property: "UpVectorProperty", "object", ""
+            Property: "Show", "bool", "",0
+            Property: "Pickable", "bool", "",1
+            Property: "Transformable", "bool", "",1
+            Property: "CullingMode", "enum", "",0
+            Property: "ShowTrajectories", "bool", "",0
+            Property: "NegativePercentShapeSupport", "bool", "",1
+            Property: "Roll", "Roll", "A",0
+            Property: "FieldOfView", "FieldOfView", "A",40
+            Property: "FieldOfViewX", "FieldOfViewX", "A",1
+            Property: "FieldOfViewY", "FieldOfViewY", "A",1
+            Property: "OpticalCenterX", "OpticalCenterX", "A",0
+            Property: "OpticalCenterY", "OpticalCenterY", "A",0
+            Property: "BackgroundColor", "Color", "A",0.63,0.63,0.63
+            Property: "TurnTable", "Number", "A",0
+            Property: "DisplayTurnTableIcon", "bool", "",1
+            Property: "Motion Blur Intensity", "Number", "A",1
+            Property: "UseMotionBlur", "bool", "",0
+            Property: "UseRealTimeMotionBlur", "bool", "",1
+            Property: "FocalLength", "double", "",21.3544934949691
+            Property: "ResolutionMode", "enum", "",0
+            Property: "ApertureMode", "enum", "",2
+            Property: "CameraFormat", "enum", "",0
+            Property: "AspectW", "double", "",1
+            Property: "AspectH", "double", "",1
+            Property: "PixelAspectRatio", "double", "",1
+            Property: "UseFrameColor", "bool", "",0
+            Property: "FrameColor", "ColorRGB", "",0.3,0.3,0.3
+            Property: "ShowName", "bool", "",1
+            Property: "ShowGrid", "bool", "",1
+            Property: "ShowOpticalCenter", "bool", "",0
+            Property: "ShowAzimut", "bool", "",1
+            Property: "ShowTimeCode", "bool", "",0
+            Property: "NearPlane", "double", "",1
+            Property: "FarPlane", "double", "",30000
+            Property: "FilmWidth", "double", "",0.816
+            Property: "FilmHeight", "double", "",0.612
+            Property: "FilmAspectRatio", "double", "",1.33333333333333
+            Property: "FilmSqueezeRatio", "double", "",1
+            Property: "FilmFormatIndex", "enum", "",4
+            Property: "ViewFrustum", "bool", "",1
+            Property: "ViewFrustumNearFarPlane", "bool", "",0
+            Property: "ViewFrustumBackPlaneMode", "enum", "",2
+            Property: "BackPlaneDistance", "double", "",100
+            Property: "BackPlaneDistanceMode", "enum", "",0
+            Property: "ViewCameraToLookAt", "bool", "",1
+            Property: "LockMode", "bool", "",0
+            Property: "LockInterestNavigation", "bool", "",0
+            Property: "FitImage", "bool", "",0
+            Property: "Crop", "bool", "",0
+            Property: "Center", "bool", "",1
+            Property: "KeepRatio", "bool", "",1
+            Property: "BackgroundMode", "enum", "",0
+            Property: "BackgroundAlphaTreshold", "double", "",50
+            Property: "ForegroundTransparent", "bool", "",1
+            Property: "DisplaySafeArea", "bool", "",0
+            Property: "SafeAreaDisplayStyle", "enum", "",1
+            Property: "SafeAreaAspectRatio", "double", "",1.33333333333333
+            Property: "Use2DMagnifierZoom", "bool", "",0
+            Property: "2D Magnifier Zoom", "Number", "A",100
+            Property: "2D Magnifier X", "Number", "A",50
+            Property: "2D Magnifier Y", "Number", "A",50
+            Property: "CameraProjectionType", "enum", "",1
+            Property: "UseRealTimeDOFAndAA", "bool", "",0
+            Property: "UseDepthOfField", "bool", "",0
+            Property: "FocusSource", "enum", "",0
+            Property: "FocusAngle", "double", "",3.5
+            Property: "FocusDistance", "double", "",200
+            Property: "UseAntialiasing", "bool", "",0
+            Property: "AntialiasingIntensity", "double", "",0.77777
+            Property: "UseAccumulationBuffer", "bool", "",0
+            Property: "FrameSamplingCount", "int", "",7
+            Property: "ResetCamera", "Action", "",0
+        }
+        Version: 232
+        TypeFlags: "Camera"
+        Shading: W
+        Culling: "CullingOff"
+        Limits:  {
+            TAuto: 1
+            RAuto: 1
+            SAuto: 1
+        }
+        GeometryVersion: 124
+        FormatName: ""
+        AudioColor: 0,1,0
+        ShowAudio: 0
+        ShowInfoOnMoving: 1
+        Position: 4000,90,0
+        LookAt: 0,90,0
+        Up: 0,1,0
+        DisplayMode: 22
+        Roll: 0
+        CameraOrthoZoom: 1
+    }
+    Model: "Model::Producer Left", "Camera" {
+        Type: "Camera"
+        MultiLayer: 0
+        Properties60:  {
+            Property: "ManipulationMode", "enum", "",0
+            Property: "QuaternionInterpolate", "bool", "",0
+            Property: "Visibility", "Visibility", "A",1
+            Property: "Lcl Translation", "Lcl Translation", "A+",0,0,0
+            Property: "Lcl Rotation", "Lcl Rotation", "A+",0,0,0
+            Property: "Lcl Scaling", "Lcl Scaling", "A+",1,1,1
+            Property: "RotationOffset", "Vector3D", "",0,0,0
+            Property: "RotationPivot", "Vector3D", "",0,0,0
+            Property: "ScalingOffset", "Vector3D", "",0,0,0
+            Property: "ScalingPivot", "Vector3D", "",0,0,0
+            Property: "ScalingPivotUpdateOffset", "Vector3D", "",0,0,0
+            Property: "TranslationActive", "bool", "",0
+            Property: "TranslationMin", "Vector3D", "",0,0,0
+            Property: "TranslationMax", "Vector3D", "",0,0,0
+            Property: "TranslationMinX", "bool", "",0
+            Property: "TranslationMinY", "bool", "",0
+            Property: "TranslationMinZ", "bool", "",0
+            Property: "TranslationMaxX", "bool", "",0
+            Property: "TranslationMaxY", "bool", "",0
+            Property: "TranslationMaxZ", "bool", "",0
+            Property: "RotationOrder", "enum", "",0
+            Property: "RotationSpaceForLimitOnly", "bool", "",0
+            Property: "AxisLen", "double", "",10
+            Property: "PreRotation", "Vector3D", "",0,0,0
+            Property: "PostRotation", "Vector3D", "",0,0,0
+            Property: "RotationActive", "bool", "",0
+            Property: "RotationMin", "Vector3D", "",0,0,0
+            Property: "RotationMax", "Vector3D", "",0,0,0
+            Property: "RotationMinX", "bool", "",0
+            Property: "RotationMinY", "bool", "",0
+            Property: "RotationMinZ", "bool", "",0
+            Property: "RotationMaxX", "bool", "",0
+            Property: "RotationMaxY", "bool", "",0
+            Property: "RotationMaxZ", "bool", "",0
+            Property: "RotationStiffnessX", "double", "",0
+            Property: "RotationStiffnessY", "double", "",0
+            Property: "RotationStiffnessZ", "double", "",0
+            Property: "MinDampRangeX", "double", "",0
+            Property: "MinDampRangeY", "double", "",0
+            Property: "MinDampRangeZ", "double", "",0
+            Property: "MaxDampRangeX", "double", "",0
+            Property: "MaxDampRangeY", "double", "",0
+            Property: "MaxDampRangeZ", "double", "",0
+            Property: "MinDampStrengthX", "double", "",0
+            Property: "MinDampStrengthY", "double", "",0
+            Property: "MinDampStrengthZ", "double", "",0
+            Property: "MaxDampStrengthX", "double", "",0
+            Property: "MaxDampStrengthY", "double", "",0
+            Property: "MaxDampStrengthZ", "double", "",0
+            Property: "PreferedAngleX", "double", "",0
+            Property: "PreferedAngleY", "double", "",0
+            Property: "PreferedAngleZ", "double", "",0
+            Property: "SetPreferedAngle", "Action", "",0
+            Property: "InheritType", "enum", "",0
+            Property: "ScalingActive", "bool", "",0
+            Property: "ScalingMin", "Vector3D", "",1,1,1
+            Property: "ScalingMax", "Vector3D", "",1,1,1
+            Property: "ScalingMinX", "bool", "",0
+            Property: "ScalingMinY", "bool", "",0
+            Property: "ScalingMinZ", "bool", "",0
+            Property: "ScalingMaxX", "bool", "",0
+            Property: "ScalingMaxY", "bool", "",0
+            Property: "ScalingMaxZ", "bool", "",0
+            Property: "GeometricTranslation", "Vector3D", "",0,0,0
+            Property: "GeometricRotation", "Vector3D", "",0,0,0
+            Property: "GeometricScaling", "Vector3D", "",1,1,1
+            Property: "PivotsVisibility", "enum", "",1
+            Property: "RotationLimitsVisibility", "bool", "",0
+            Property: "LocalTranslationRefVisibility", "bool", "",0
+            Property: "RotationRefVisibility", "bool", "",0
+            Property: "RotationAxisVisibility", "bool", "",0
+            Property: "ScalingRefVisibility", "bool", "",0
+            Property: "HierarchicalCenterVisibility", "bool", "",0
+            Property: "GeometricCenterVisibility", "bool", "",0
+            Property: "ReferentialSize", "double", "",12
+            Property: "LookAtProperty", "object", ""
+            Property: "UpVectorProperty", "object", ""
+            Property: "Show", "bool", "",0
+            Property: "Pickable", "bool", "",1
+            Property: "Transformable", "bool", "",1
+            Property: "CullingMode", "enum", "",0
+            Property: "ShowTrajectories", "bool", "",0
+            Property: "NegativePercentShapeSupport", "bool", "",1
+            Property: "Roll", "Roll", "A",0
+            Property: "FieldOfView", "FieldOfView", "A",40
+            Property: "FieldOfViewX", "FieldOfViewX", "A",1
+            Property: "FieldOfViewY", "FieldOfViewY", "A",1
+            Property: "OpticalCenterX", "OpticalCenterX", "A",0
+            Property: "OpticalCenterY", "OpticalCenterY", "A",0
+            Property: "BackgroundColor", "Color", "A",0.63,0.63,0.63
+            Property: "TurnTable", "Number", "A",0
+            Property: "DisplayTurnTableIcon", "bool", "",1
+            Property: "Motion Blur Intensity", "Number", "A",1
+            Property: "UseMotionBlur", "bool", "",0
+            Property: "UseRealTimeMotionBlur", "bool", "",1
+            Property: "FocalLength", "double", "",21.3544934949691
+            Property: "ResolutionMode", "enum", "",0
+            Property: "ApertureMode", "enum", "",2
+            Property: "CameraFormat", "enum", "",0
+            Property: "AspectW", "double", "",1
+            Property: "AspectH", "double", "",1
+            Property: "PixelAspectRatio", "double", "",1
+            Property: "UseFrameColor", "bool", "",0
+            Property: "FrameColor", "ColorRGB", "",0.3,0.3,0.3
+            Property: "ShowName", "bool", "",1
+            Property: "ShowGrid", "bool", "",1
+            Property: "ShowOpticalCenter", "bool", "",0
+            Property: "ShowAzimut", "bool", "",1
+            Property: "ShowTimeCode", "bool", "",0
+            Property: "NearPlane", "double", "",1
+            Property: "FarPlane", "double", "",30000
+            Property: "FilmWidth", "double", "",0.816
+            Property: "FilmHeight", "double", "",0.612
+            Property: "FilmAspectRatio", "double", "",1.33333333333333
+            Property: "FilmSqueezeRatio", "double", "",1
+            Property: "FilmFormatIndex", "enum", "",4
+            Property: "ViewFrustum", "bool", "",1
+            Property: "ViewFrustumNearFarPlane", "bool", "",0
+            Property: "ViewFrustumBackPlaneMode", "enum", "",2
+            Property: "BackPlaneDistance", "double", "",100
+            Property: "BackPlaneDistanceMode", "enum", "",0
+            Property: "ViewCameraToLookAt", "bool", "",1
+            Property: "LockMode", "bool", "",0
+            Property: "LockInterestNavigation", "bool", "",0
+            Property: "FitImage", "bool", "",0
+            Property: "Crop", "bool", "",0
+            Property: "Center", "bool", "",1
+            Property: "KeepRatio", "bool", "",1
+            Property: "BackgroundMode", "enum", "",0
+            Property: "BackgroundAlphaTreshold", "double", "",50
+            Property: "ForegroundTransparent", "bool", "",1
+            Property: "DisplaySafeArea", "bool", "",0
+            Property: "SafeAreaDisplayStyle", "enum", "",1
+            Property: "SafeAreaAspectRatio", "double", "",1.33333333333333
+            Property: "Use2DMagnifierZoom", "bool", "",0
+            Property: "2D Magnifier Zoom", "Number", "A",100
+            Property: "2D Magnifier X", "Number", "A",50
+            Property: "2D Magnifier Y", "Number", "A",50
+            Property: "CameraProjectionType", "enum", "",1
+            Property: "UseRealTimeDOFAndAA", "bool", "",0
+            Property: "UseDepthOfField", "bool", "",0
+            Property: "FocusSource", "enum", "",0
+            Property: "FocusAngle", "double", "",3.5
+            Property: "FocusDistance", "double", "",200
+            Property: "UseAntialiasing", "bool", "",0
+            Property: "AntialiasingIntensity", "double", "",0.77777
+            Property: "UseAccumulationBuffer", "bool", "",0
+            Property: "FrameSamplingCount", "int", "",7
+            Property: "ResetCamera", "Action", "",0
+        }
+        Version: 232
+        TypeFlags: "Camera"
+        Shading: W
+        Culling: "CullingOff"
+        Limits:  {
+            TAuto: 1
+            RAuto: 1
+            SAuto: 1
+        }
+        GeometryVersion: 124
+        FormatName: ""
+        AudioColor: 0,1,0
+        ShowAudio: 0
+        ShowInfoOnMoving: 1
+        Position: -4000,90,0
+        LookAt: 0,90,0
+        Up: 0,1,0
+        DisplayMode: 22
+        Roll: 0
+        CameraOrthoZoom: 1
+    }
+    Model: "Model::Producer Top", "Camera" {
+        Type: "Camera"
+        MultiLayer: 0
+        Properties60:  {
+            Property: "ManipulationMode", "enum", "",0
+            Property: "QuaternionInterpolate", "bool", "",0
+            Property: "Visibility", "Visibility", "A",1
+            Property: "Lcl Translation", "Lcl Translation", "A+",0,0,0
+            Property: "Lcl Rotation", "Lcl Rotation", "A+",0,0,0
+            Property: "Lcl Scaling", "Lcl Scaling", "A+",1,1,1
+            Property: "RotationOffset", "Vector3D", "",0,0,0
+            Property: "RotationPivot", "Vector3D", "",0,0,0
+            Property: "ScalingOffset", "Vector3D", "",0,0,0
+            Property: "ScalingPivot", "Vector3D", "",0,0,0
+            Property: "ScalingPivotUpdateOffset", "Vector3D", "",0,0,0
+            Property: "TranslationActive", "bool", "",0
+            Property: "TranslationMin", "Vector3D", "",0,0,0
+            Property: "TranslationMax", "Vector3D", "",0,0,0
+            Property: "TranslationMinX", "bool", "",0
+            Property: "TranslationMinY", "bool", "",0
+            Property: "TranslationMinZ", "bool", "",0
+            Property: "TranslationMaxX", "bool", "",0
+            Property: "TranslationMaxY", "bool", "",0
+            Property: "TranslationMaxZ", "bool", "",0
+            Property: "RotationOrder", "enum", "",0
+            Property: "RotationSpaceForLimitOnly", "bool", "",0
+            Property: "AxisLen", "double", "",10
+            Property: "PreRotation", "Vector3D", "",0,0,0
+            Property: "PostRotation", "Vector3D", "",0,0,0
+            Property: "RotationActive", "bool", "",0
+            Property: "RotationMin", "Vector3D", "",0,0,0
+            Property: "RotationMax", "Vector3D", "",0,0,0
+            Property: "RotationMinX", "bool", "",0
+            Property: "RotationMinY", "bool", "",0
+            Property: "RotationMinZ", "bool", "",0
+            Property: "RotationMaxX", "bool", "",0
+            Property: "RotationMaxY", "bool", "",0
+            Property: "RotationMaxZ", "bool", "",0
+            Property: "RotationStiffnessX", "double", "",0
+            Property: "RotationStiffnessY", "double", "",0
+            Property: "RotationStiffnessZ", "double", "",0
+            Property: "MinDampRangeX", "double", "",0
+            Property: "MinDampRangeY", "double", "",0
+            Property: "MinDampRangeZ", "double", "",0
+            Property: "MaxDampRangeX", "double", "",0
+            Property: "MaxDampRangeY", "double", "",0
+            Property: "MaxDampRangeZ", "double", "",0
+            Property: "MinDampStrengthX", "double", "",0
+            Property: "MinDampStrengthY", "double", "",0
+            Property: "MinDampStrengthZ", "double", "",0
+            Property: "MaxDampStrengthX", "double", "",0
+            Property: "MaxDampStrengthY", "double", "",0
+            Property: "MaxDampStrengthZ", "double", "",0
+            Property: "PreferedAngleX", "double", "",0
+            Property: "PreferedAngleY", "double", "",0
+            Property: "PreferedAngleZ", "double", "",0
+            Property: "SetPreferedAngle", "Action", "",0
+            Property: "InheritType", "enum", "",0
+            Property: "ScalingActive", "bool", "",0
+            Property: "ScalingMin", "Vector3D", "",1,1,1
+            Property: "ScalingMax", "Vector3D", "",1,1,1
+            Property: "ScalingMinX", "bool", "",0
+            Property: "ScalingMinY", "bool", "",0
+            Property: "ScalingMinZ", "bool", "",0
+            Property: "ScalingMaxX", "bool", "",0
+            Property: "ScalingMaxY", "bool", "",0
+            Property: "ScalingMaxZ", "bool", "",0
+            Property: "GeometricTranslation", "Vector3D", "",0,0,0
+            Property: "GeometricRotation", "Vector3D", "",0,0,0
+            Property: "GeometricScaling", "Vector3D", "",1,1,1
+            Property: "PivotsVisibility", "enum", "",1
+            Property: "RotationLimitsVisibility", "bool", "",0
+            Property: "LocalTranslationRefVisibility", "bool", "",0
+            Property: "RotationRefVisibility", "bool", "",0
+            Property: "RotationAxisVisibility", "bool", "",0
+            Property: "ScalingRefVisibility", "bool", "",0
+            Property: "HierarchicalCenterVisibility", "bool", "",0
+            Property: "GeometricCenterVisibility", "bool", "",0
+            Property: "ReferentialSize", "double", "",12
+            Property: "LookAtProperty", "object", ""
+            Property: "UpVectorProperty", "object", ""
+            Property: "Show", "bool", "",0
+            Property: "Pickable", "bool", "",1
+            Property: "Transformable", "bool", "",1
+            Property: "CullingMode", "enum", "",0
+            Property: "ShowTrajectories", "bool", "",0
+            Property: "NegativePercentShapeSupport", "bool", "",1
+            Property: "Roll", "Roll", "A",0
+            Property: "FieldOfView", "FieldOfView", "A",40
+            Property: "FieldOfViewX", "FieldOfViewX", "A",1
+            Property: "FieldOfViewY", "FieldOfViewY", "A",1
+            Property: "OpticalCenterX", "OpticalCenterX", "A",0
+            Property: "OpticalCenterY", "OpticalCenterY", "A",0
+            Property: "BackgroundColor", "Color", "A",0.63,0.63,0.63
+            Property: "TurnTable", "Number", "A",0
+            Property: "DisplayTurnTableIcon", "bool", "",1
+            Property: "Motion Blur Intensity", "Number", "A",1
+            Property: "UseMotionBlur", "bool", "",0
+            Property: "UseRealTimeMotionBlur", "bool", "",1
+            Property: "FocalLength", "double", "",21.3544934949691
+            Property: "ResolutionMode", "enum", "",0
+            Property: "ApertureMode", "enum", "",2
+            Property: "CameraFormat", "enum", "",0
+            Property: "AspectW", "double", "",1
+            Property: "AspectH", "double", "",1
+            Property: "PixelAspectRatio", "double", "",1
+            Property: "UseFrameColor", "bool", "",0
+            Property: "FrameColor", "ColorRGB", "",0.3,0.3,0.3
+            Property: "ShowName", "bool", "",1
+            Property: "ShowGrid", "bool", "",1
+            Property: "ShowOpticalCenter", "bool", "",0
+            Property: "ShowAzimut", "bool", "",1
+            Property: "ShowTimeCode", "bool", "",0
+            Property: "NearPlane", "double", "",1
+            Property: "FarPlane", "double", "",30000
+            Property: "FilmWidth", "double", "",0.816
+            Property: "FilmHeight", "double", "",0.612
+            Property: "FilmAspectRatio", "double", "",1.33333333333333
+            Property: "FilmSqueezeRatio", "double", "",1
+            Property: "FilmFormatIndex", "enum", "",4
+            Property: "ViewFrustum", "bool", "",1
+            Property: "ViewFrustumNearFarPlane", "bool", "",0
+            Property: "ViewFrustumBackPlaneMode", "enum", "",2
+            Property: "BackPlaneDistance", "double", "",100
+            Property: "BackPlaneDistanceMode", "enum", "",0
+            Property: "ViewCameraToLookAt", "bool", "",1
+            Property: "LockMode", "bool", "",0
+            Property: "LockInterestNavigation", "bool", "",0
+            Property: "FitImage", "bool", "",0
+            Property: "Crop", "bool", "",0
+            Property: "Center", "bool", "",1
+            Property: "KeepRatio", "bool", "",1
+            Property: "BackgroundMode", "enum", "",0
+            Property: "BackgroundAlphaTreshold", "double", "",50
+            Property: "ForegroundTransparent", "bool", "",1
+            Property: "DisplaySafeArea", "bool", "",0
+            Property: "SafeAreaDisplayStyle", "enum", "",1
+            Property: "SafeAreaAspectRatio", "double", "",1.33333333333333
+            Property: "Use2DMagnifierZoom", "bool", "",0
+            Property: "2D Magnifier Zoom", "Number", "A",100
+            Property: "2D Magnifier X", "Number", "A",50
+            Property: "2D Magnifier Y", "Number", "A",50
+            Property: "CameraProjectionType", "enum", "",1
+            Property: "UseRealTimeDOFAndAA", "bool", "",0
+            Property: "UseDepthOfField", "bool", "",0
+            Property: "FocusSource", "enum", "",0
+            Property: "FocusAngle", "double", "",3.5
+            Property: "FocusDistance", "double", "",200
+            Property: "UseAntialiasing", "bool", "",0
+            Property: "AntialiasingIntensity", "double", "",0.77777
+            Property: "UseAccumulationBuffer", "bool", "",0
+            Property: "FrameSamplingCount", "int", "",7
+            Property: "ResetCamera", "Action", "",0
+        }
+        Version: 232
+        TypeFlags: "Camera"
+        Shading: W
+        Culling: "CullingOff"
+        Limits:  {
+            TAuto: 1
+            RAuto: 1
+            SAuto: 1
+        }
+        GeometryVersion: 124
+        FormatName: ""
+        AudioColor: 0,1,0
+        ShowAudio: 0
+        ShowInfoOnMoving: 1
+        Position: 0,4090,0
+        LookAt: 0,90,0
+        Up: 0,0,-1
+        DisplayMode: 22
+        Roll: 0
+        CameraOrthoZoom: 1
+    }
+    Model: "Model::Producer Bottom", "Camera" {
+        Type: "Camera"
+        MultiLayer: 0
+        Properties60:  {
+            Property: "ManipulationMode", "enum", "",0
+            Property: "QuaternionInterpolate", "bool", "",0
+            Property: "Visibility", "Visibility", "A",1
+            Property: "Lcl Translation", "Lcl Translation", "A+",0,0,0
+            Property: "Lcl Rotation", "Lcl Rotation", "A+",0,0,0
+            Property: "Lcl Scaling", "Lcl Scaling", "A+",1,1,1
+            Property: "RotationOffset", "Vector3D", "",0,0,0
+            Property: "RotationPivot", "Vector3D", "",0,0,0
+            Property: "ScalingOffset", "Vector3D", "",0,0,0
+            Property: "ScalingPivot", "Vector3D", "",0,0,0
+            Property: "ScalingPivotUpdateOffset", "Vector3D", "",0,0,0
+            Property: "TranslationActive", "bool", "",0
+            Property: "TranslationMin", "Vector3D", "",0,0,0
+            Property: "TranslationMax", "Vector3D", "",0,0,0
+            Property: "TranslationMinX", "bool", "",0
+            Property: "TranslationMinY", "bool", "",0
+            Property: "TranslationMinZ", "bool", "",0
+            Property: "TranslationMaxX", "bool", "",0
+            Property: "TranslationMaxY", "bool", "",0
+            Property: "TranslationMaxZ", "bool", "",0
+            Property: "RotationOrder", "enum", "",0
+            Property: "RotationSpaceForLimitOnly", "bool", "",0
+            Property: "AxisLen", "double", "",10
+            Property: "PreRotation", "Vector3D", "",0,0,0
+            Property: "PostRotation", "Vector3D", "",0,0,0
+            Property: "RotationActive", "bool", "",0
+            Property: "RotationMin", "Vector3D", "",0,0,0
+            Property: "RotationMax", "Vector3D", "",0,0,0
+            Property: "RotationMinX", "bool", "",0
+            Property: "RotationMinY", "bool", "",0
+            Property: "RotationMinZ", "bool", "",0
+            Property: "RotationMaxX", "bool", "",0
+            Property: "RotationMaxY", "bool", "",0
+            Property: "RotationMaxZ", "bool", "",0
+            Property: "RotationStiffnessX", "double", "",0
+            Property: "RotationStiffnessY", "double", "",0
+            Property: "RotationStiffnessZ", "double", "",0
+            Property: "MinDampRangeX", "double", "",0
+            Property: "MinDampRangeY", "double", "",0
+            Property: "MinDampRangeZ", "double", "",0
+            Property: "MaxDampRangeX", "double", "",0
+            Property: "MaxDampRangeY", "double", "",0
+            Property: "MaxDampRangeZ", "double", "",0
+            Property: "MinDampStrengthX", "double", "",0
+            Property: "MinDampStrengthY", "double", "",0
+            Property: "MinDampStrengthZ", "double", "",0
+            Property: "MaxDampStrengthX", "double", "",0
+            Property: "MaxDampStrengthY", "double", "",0
+            Property: "MaxDampStrengthZ", "double", "",0
+            Property: "PreferedAngleX", "double", "",0
+            Property: "PreferedAngleY", "double", "",0
+            Property: "PreferedAngleZ", "double", "",0
+            Property: "SetPreferedAngle", "Action", "",0
+            Property: "InheritType", "enum", "",0
+            Property: "ScalingActive", "bool", "",0
+            Property: "ScalingMin", "Vector3D", "",1,1,1
+            Property: "ScalingMax", "Vector3D", "",1,1,1
+            Property: "ScalingMinX", "bool", "",0
+            Property: "ScalingMinY", "bool", "",0
+            Property: "ScalingMinZ", "bool", "",0
+            Property: "ScalingMaxX", "bool", "",0
+            Property: "ScalingMaxY", "bool", "",0
+            Property: "ScalingMaxZ", "bool", "",0
+            Property: "GeometricTranslation", "Vector3D", "",0,0,0
+            Property: "GeometricRotation", "Vector3D", "",0,0,0
+            Property: "GeometricScaling", "Vector3D", "",1,1,1
+            Property: "PivotsVisibility", "enum", "",1
+            Property: "RotationLimitsVisibility", "bool", "",0
+            Property: "LocalTranslationRefVisibility", "bool", "",0
+            Property: "RotationRefVisibility", "bool", "",0
+            Property: "RotationAxisVisibility", "bool", "",0
+            Property: "ScalingRefVisibility", "bool", "",0
+            Property: "HierarchicalCenterVisibility", "bool", "",0
+            Property: "GeometricCenterVisibility", "bool", "",0
+            Property: "ReferentialSize", "double", "",12
+            Property: "LookAtProperty", "object", ""
+            Property: "UpVectorProperty", "object", ""
+            Property: "Show", "bool", "",0
+            Property: "Pickable", "bool", "",1
+            Property: "Transformable", "bool", "",1
+            Property: "CullingMode", "enum", "",0
+            Property: "ShowTrajectories", "bool", "",0
+            Property: "NegativePercentShapeSupport", "bool", "",1
+            Property: "Roll", "Roll", "A",0
+            Property: "FieldOfView", "FieldOfView", "A",40
+            Property: "FieldOfViewX", "FieldOfViewX", "A",1
+            Property: "FieldOfViewY", "FieldOfViewY", "A",1
+            Property: "OpticalCenterX", "OpticalCenterX", "A",0
+            Property: "OpticalCenterY", "OpticalCenterY", "A",0
+            Property: "BackgroundColor", "Color", "A",0.63,0.63,0.63
+            Property: "TurnTable", "Number", "A",0
+            Property: "DisplayTurnTableIcon", "bool", "",1
+            Property: "Motion Blur Intensity", "Number", "A",1
+            Property: "UseMotionBlur", "bool", "",0
+            Property: "UseRealTimeMotionBlur", "bool", "",1
+            Property: "FocalLength", "double", "",21.3544934949691
+            Property: "ResolutionMode", "enum", "",0
+            Property: "ApertureMode", "enum", "",2
+            Property: "CameraFormat", "enum", "",0
+            Property: "AspectW", "double", "",1
+            Property: "AspectH", "double", "",1
+            Property: "PixelAspectRatio", "double", "",1
+            Property: "UseFrameColor", "bool", "",0
+            Property: "FrameColor", "ColorRGB", "",0.3,0.3,0.3
+            Property: "ShowName", "bool", "",1
+            Property: "ShowGrid", "bool", "",1
+            Property: "ShowOpticalCenter", "bool", "",0
+            Property: "ShowAzimut", "bool", "",1
+            Property: "ShowTimeCode", "bool", "",0
+            Property: "NearPlane", "double", "",1
+            Property: "FarPlane", "double", "",30000
+            Property: "FilmWidth", "double", "",0.816
+            Property: "FilmHeight", "double", "",0.612
+            Property: "FilmAspectRatio", "double", "",1.33333333333333
+            Property: "FilmSqueezeRatio", "double", "",1
+            Property: "FilmFormatIndex", "enum", "",4
+            Property: "ViewFrustum", "bool", "",1
+            Property: "ViewFrustumNearFarPlane", "bool", "",0
+            Property: "ViewFrustumBackPlaneMode", "enum", "",2
+            Property: "BackPlaneDistance", "double", "",100
+            Property: "BackPlaneDistanceMode", "enum", "",0
+            Property: "ViewCameraToLookAt", "bool", "",1
+            Property: "LockMode", "bool", "",0
+            Property: "LockInterestNavigation", "bool", "",0
+            Property: "FitImage", "bool", "",0
+            Property: "Crop", "bool", "",0
+            Property: "Center", "bool", "",1
+            Property: "KeepRatio", "bool", "",1
+            Property: "BackgroundMode", "enum", "",0
+            Property: "BackgroundAlphaTreshold", "double", "",50
+            Property: "ForegroundTransparent", "bool", "",1
+            Property: "DisplaySafeArea", "bool", "",0
+            Property: "SafeAreaDisplayStyle", "enum", "",1
+            Property: "SafeAreaAspectRatio", "double", "",1.33333333333333
+            Property: "Use2DMagnifierZoom", "bool", "",0
+            Property: "2D Magnifier Zoom", "Number", "A",100
+            Property: "2D Magnifier X", "Number", "A",50
+            Property: "2D Magnifier Y", "Number", "A",50
+            Property: "CameraProjectionType", "enum", "",1
+            Property: "UseRealTimeDOFAndAA", "bool", "",0
+            Property: "UseDepthOfField", "bool", "",0
+            Property: "FocusSource", "enum", "",0
+            Property: "FocusAngle", "double", "",3.5
+            Property: "FocusDistance", "double", "",200
+            Property: "UseAntialiasing", "bool", "",0
+            Property: "AntialiasingIntensity", "double", "",0.77777
+            Property: "UseAccumulationBuffer", "bool", "",0
+            Property: "FrameSamplingCount", "int", "",7
+            Property: "ResetCamera", "Action", "",0
+        }
+        Version: 232
+        TypeFlags: "Camera"
+        Shading: W
+        Culling: "CullingOff"
+        Limits:  {
+            TAuto: 1
+            RAuto: 1
+            SAuto: 1
+        }
+        GeometryVersion: 124
+        FormatName: ""
+        AudioColor: 0,1,0
+        ShowAudio: 0
+        ShowInfoOnMoving: 1
+        Position: 0,-3910,0
+        LookAt: 0,90,0
+        Up: 0,0,1
+        DisplayMode: 22
+        Roll: 0
+        CameraOrthoZoom: 1
+    }
+    Model: "Model::Camera Switcher", "CameraSwitcher" {
+        Type: "CameraSwitcher"
+        MultiLayer: 0
+        MultiTake: 1
+        Properties60:  {
+            Property: "ManipulationMode", "enum", "",0
+            Property: "QuaternionInterpolate", "bool", "",0
+            Property: "Visibility", "Visibility", "A",1
+            Property: "Lcl Translation", "Lcl Translation", "A+",0,0,0
+            Property: "Lcl Rotation", "Lcl Rotation", "A+",0,0,0
+            Property: "Lcl Scaling", "Lcl Scaling", "A+",1,1,1
+            Property: "RotationOffset", "Vector3D", "",0,0,0
+            Property: "RotationPivot", "Vector3D", "",0,0,0
+            Property: "ScalingOffset", "Vector3D", "",0,0,0
+            Property: "ScalingPivot", "Vector3D", "",0,0,0
+            Property: "ScalingPivotUpdateOffset", "Vector3D", "",0,0,0
+            Property: "TranslationActive", "bool", "",0
+            Property: "TranslationMin", "Vector3D", "",0,0,0
+            Property: "TranslationMax", "Vector3D", "",0,0,0
+            Property: "TranslationMinX", "bool", "",0
+            Property: "TranslationMinY", "bool", "",0
+            Property: "TranslationMinZ", "bool", "",0
+            Property: "TranslationMaxX", "bool", "",0
+            Property: "TranslationMaxY", "bool", "",0
+            Property: "TranslationMaxZ", "bool", "",0
+            Property: "RotationOrder", "enum", "",0
+            Property: "RotationSpaceForLimitOnly", "bool", "",0
+            Property: "AxisLen", "double", "",10
+            Property: "PreRotation", "Vector3D", "",0,0,0
+            Property: "PostRotation", "Vector3D", "",0,0,0
+            Property: "RotationActive", "bool", "",0
+            Property: "RotationMin", "Vector3D", "",0,0,0
+            Property: "RotationMax", "Vector3D", "",0,0,0
+            Property: "RotationMinX", "bool", "",0
+            Property: "RotationMinY", "bool", "",0
+            Property: "RotationMinZ", "bool", "",0
+            Property: "RotationMaxX", "bool", "",0
+            Property: "RotationMaxY", "bool", "",0
+            Property: "RotationMaxZ", "bool", "",0
+            Property: "RotationStiffnessX", "double", "",0
+            Property: "RotationStiffnessY", "double", "",0
+            Property: "RotationStiffnessZ", "double", "",0
+            Property: "MinDampRangeX", "double", "",0
+            Property: "MinDampRangeY", "double", "",0
+            Property: "MinDampRangeZ", "double", "",0
+            Property: "MaxDampRangeX", "double", "",0
+            Property: "MaxDampRangeY", "double", "",0
+            Property: "MaxDampRangeZ", "double", "",0
+            Property: "MinDampStrengthX", "double", "",0
+            Property: "MinDampStrengthY", "double", "",0
+            Property: "MinDampStrengthZ", "double", "",0
+            Property: "MaxDampStrengthX", "double", "",0
+            Property: "MaxDampStrengthY", "double", "",0
+            Property: "MaxDampStrengthZ", "double", "",0
+            Property: "PreferedAngleX", "double", "",0
+            Property: "PreferedAngleY", "double", "",0
+            Property: "PreferedAngleZ", "double", "",0
+            Property: "SetPreferedAngle", "Action", "",0
+            Property: "InheritType", "enum", "",0
+            Property: "ScalingActive", "bool", "",0
+            Property: "ScalingMin", "Vector3D", "",1,1,1
+            Property: "ScalingMax", "Vector3D", "",1,1,1
+            Property: "ScalingMinX", "bool", "",0
+            Property: "ScalingMinY", "bool", "",0
+            Property: "ScalingMinZ", "bool", "",0
+            Property: "ScalingMaxX", "bool", "",0
+            Property: "ScalingMaxY", "bool", "",0
+            Property: "ScalingMaxZ", "bool", "",0
+            Property: "GeometricTranslation", "Vector3D", "",0,0,0
+            Property: "GeometricRotation", "Vector3D", "",0,0,0
+            Property: "GeometricScaling", "Vector3D", "",1,1,1
+            Property: "PivotsVisibility", "enum", "",1
+            Property: "RotationLimitsVisibility", "bool", "",0
+            Property: "LocalTranslationRefVisibility", "bool", "",0
+            Property: "RotationRefVisibility", "bool", "",0
+            Property: "RotationAxisVisibility", "bool", "",0
+            Property: "ScalingRefVisibility", "bool", "",0
+            Property: "HierarchicalCenterVisibility", "bool", "",0
+            Property: "GeometricCenterVisibility", "bool", "",0
+            Property: "ReferentialSize", "double", "",12
+            Property: "LookAtProperty", "object", ""
+            Property: "UpVectorProperty", "object", ""
+            Property: "Show", "bool", "",0
+            Property: "Pickable", "bool", "",1
+            Property: "Transformable", "bool", "",1
+            Property: "CullingMode", "enum", "",0
+            Property: "ShowTrajectories", "bool", "",0
+            Property: "NegativePercentShapeSupport", "bool", "",1
+            Property: "Camera Index", "Camera Index", "A+",0
+        }
+        Version: 232
+        Shading: W
+        Culling: "CullingOff"
+        Limits:  {
+            TAuto: 1
+            RAuto: 1
+            SAuto: 1
+        }
+        GeometryVersion: 124
+        Vertices: 
+        LayerElementNormal: 0 {
+            Version: 100
+            MappingInformationType: "ByVertice"
+            ReferenceInformationType: "Direct"
+            Normals: 
+        }
+        LayerElementMaterial: 0 {
+            Version: 100
+            MappingInformationType: "AllSame"
+            ReferenceInformationType: "Index"
+            Materials: 0
+        }
+        Layer: 0 {
+            Version: 100
+            LayerElement:  {
+                Type: "LayerElementNormal"
+                TypedIndex: 0
+            }
+            LayerElement:  {
+                Type: "LayerElementMaterial"
+                TypedIndex: 0
+            }
+        }
+        Version: 101
+        Name: "Model::Camera Switcher"
+        CameraId: 0
+        CameraName: 100
+    }
+    Model: "Model::Cube", "" {
+        MultiLayer: 0
+        MultiTake: 1
+        Properties60:  {
+            Property: "ManipulationMode", "enum", "",0
+            Property: "QuaternionInterpolate", "bool", "",0
+            Property: "Visibility", "Visibility", "A",1
+            Property: "Lcl Translation", "Lcl Translation", "A+",0,0,0
+            Property: "Lcl Rotation", "Lcl Rotation", "A+",0,0,0
+            Property: "Lcl Scaling", "Lcl Scaling", "A+",1,1,1
+            Property: "RotationOffset", "Vector3D", "",0,0,0
+            Property: "RotationPivot", "Vector3D", "",0,0,0
+            Property: "ScalingOffset", "Vector3D", "",0,0,0
+            Property: "ScalingPivot", "Vector3D", "",0,0,0
+            Property: "ScalingPivotUpdateOffset", "Vector3D", "",0,0,0
+            Property: "TranslationActive", "bool", "",0
+            Property: "TranslationMin", "Vector3D", "",0,0,0
+            Property: "TranslationMax", "Vector3D", "",0,0,0
+            Property: "TranslationMinX", "bool", "",0
+            Property: "TranslationMinY", "bool", "",0
+            Property: "TranslationMinZ", "bool", "",0
+            Property: "TranslationMaxX", "bool", "",0
+            Property: "TranslationMaxY", "bool", "",0
+            Property: "TranslationMaxZ", "bool", "",0
+            Property: "RotationOrder", "enum", "",0
+            Property: "RotationSpaceForLimitOnly", "bool", "",0
+            Property: "AxisLen", "double", "",10
+            Property: "PreRotation", "Vector3D", "",0,0,0
+            Property: "PostRotation", "Vector3D", "",0,0,0
+            Property: "RotationActive", "bool", "",0
+            Property: "RotationMin", "Vector3D", "",0,0,0
+            Property: "RotationMax", "Vector3D", "",0,0,0
+            Property: "RotationMinX", "bool", "",0
+            Property: "RotationMinY", "bool", "",0
+            Property: "RotationMinZ", "bool", "",0
+            Property: "RotationMaxX", "bool", "",0
+            Property: "RotationMaxY", "bool", "",0
+            Property: "RotationMaxZ", "bool", "",0
+            Property: "RotationStiffnessX", "double", "",0
+            Property: "RotationStiffnessY", "double", "",0
+            Property: "RotationStiffnessZ", "double", "",0
+            Property: "MinDampRangeX", "double", "",0
+            Property: "MinDampRangeY", "double", "",0
+            Property: "MinDampRangeZ", "double", "",0
+            Property: "MaxDampRangeX", "double", "",0
+            Property: "MaxDampRangeY", "double", "",0
+            Property: "MaxDampRangeZ", "double", "",0
+            Property: "MinDampStrengthX", "double", "",0
+            Property: "MinDampStrengthY", "double", "",0
+            Property: "MinDampStrengthZ", "double", "",0
+            Property: "MaxDampStrengthX", "double", "",0
+            Property: "MaxDampStrengthY", "double", "",0
+            Property: "MaxDampStrengthZ", "double", "",0
+            Property: "PreferedAngleX", "double", "",0
+            Property: "PreferedAngleY", "double", "",0
+            Property: "PreferedAngleZ", "double", "",0
+            Property: "SetPreferedAngle", "Action", "",0
+            Property: "InheritType", "enum", "",0
+            Property: "ScalingActive", "bool", "",0
+            Property: "ScalingMin", "Vector3D", "",1,1,1
+            Property: "ScalingMax", "Vector3D", "",1,1,1
+            Property: "ScalingMinX", "bool", "",0
+            Property: "ScalingMinY", "bool", "",0
+            Property: "ScalingMinZ", "bool", "",0
+            Property: "ScalingMaxX", "bool", "",0
+            Property: "ScalingMaxY", "bool", "",0
+            Property: "ScalingMaxZ", "bool", "",0
+            Property: "GeometricTranslation", "Vector3D", "",0,0,0
+            Property: "GeometricRotation", "Vector3D", "",0,0,0
+            Property: "GeometricScaling", "Vector3D", "",1,1,1
+            Property: "PivotsVisibility", "enum", "",1
+            Property: "RotationLimitsVisibility", "bool", "",0
+            Property: "LocalTranslationRefVisibility", "bool", "",0
+            Property: "RotationRefVisibility", "bool", "",0
+            Property: "RotationAxisVisibility", "bool", "",0
+            Property: "ScalingRefVisibility", "bool", "",0
+            Property: "HierarchicalCenterVisibility", "bool", "",0
+            Property: "GeometricCenterVisibility", "bool", "",0
+            Property: "ReferentialSize", "double", "",12
+            Property: "LookAtProperty", "object", ""
+            Property: "UpVectorProperty", "object", ""
+            Property: "Show", "bool", "",1
+            Property: "Pickable", "bool", "",1
+            Property: "Transformable", "bool", "",1
+            Property: "CullingMode", "enum", "",0
+            Property: "ShowTrajectories", "bool", "",0
+            Property: "NegativePercentShapeSupport", "bool", "",1
+        }
+        Version: 232
+        Shading: T
+        Culling: "CullingOff"
+        Limits:  {
+            TAuto: 1
+            RAuto: 1
+            SAuto: 1
+        }
+        GeometryVersion: 124
+        Vertices: 1,-1,1,1,-1,-1,1,1,-1,1,1,1,-1,-1,1,1,-1,1,1,1,1,-1,1,1,-1,-1,-1,-1,-1,1,-1,1,1,-1,1,-1,1,-1,-1,-1,-1,-1,-1,1,-1,1
+        ,1,-1,-1,1,1,1,1,1,1,1,-1,-1,1,-1,1,-1,1,-1,-1,1,-1,-1,-1,1,-1,-1
+        PolygonVertexIndex: 0,1,2,-4,4,5,6,-8,8,9,10,-12,12,13,14,-16,16,17,18,-20,20,21,22,-24
+        LayerElementNormal: 0 {
+            Version: 100
+            MappingInformationType: "ByVertice"
+            ReferenceInformationType: "Direct"
+            Normals: 1,0,0,1,0,0,1,0,0,1,0,0,0,0,1,0,0,1,0,0,1,0,0,1,-1,0,0,-1,0,0,-1,0,0,-1,0,0,0,0,-1,0,0,-1,0,0,-1,0,0,-1,0,1,0
+             ,0,1,0,0,1,0,0,1,0,0,-1,0,0,-1,0,0,-1,0,0,-1,0
+        }
+        LayerElementUV: 0 {
+            Version: 100
+            MappingInformationType: "ByVertice"
+            ReferenceInformationType: "Direct"
+            UV: 0.75,0.330000013113022,1,0.330000013113022,1,0.660000026226044,0.75,0.660000026226044,0.5,0.330000013113022,0.75
+             ,0.330000013113022,0.75,0.660000026226044,0.5,0.660000026226044,0.25,0.330000013113022,0.5,0.330000013113022
+             ,0.5,0.660000026226044,0.25,0.660000026226044,0,0.330000013113022,0.25,0.330000013113022,0.25,0.660000026226044
+             ,0,0.660000026226044,0.5,0.660000026226044,0.75,0.660000026226044,0.75,1,0.5,1,0.75,0.330000013113022,0.5,0.330000013113022
+             ,0.5,0,0.75,0
+        }
+        LayerElementMaterial: 0 {
+            Version: 100
+            MappingInformationType: "AllSame"
+            ReferenceInformationType: "Index"
+            Materials: 0
+        }
+        Layer: 0 {
+            Version: 100
+            LayerElement:  {
+                Type: "LayerElementNormal"
+                TypedIndex: 0
+            }
+            LayerElement:  {
+                Type: "LayerElementUV"
+                TypedIndex: 0
+            }
+            LayerElement:  {
+                Type: "LayerElementMaterial"
+                TypedIndex: 0
+            }
+        }
+    }
+    GlobalShading: "Global Light", "Light" {
+        Type: "Light"
+        MultiLayer: 0
+        Properties60:  {
+            Property: "Ambient Color", "Color", "A",0.400000005960464,0.400000005960464,0.400000005960464
+            Property: "Fog Color", "Color", "A",1,1,1
+            Property: "Fog Begin", "Number", "A",0.300000011920929
+            Property: "Fog End", "Number", "A",1000
+            Property: "Fog Density", "Number", "A",4.00000018998981
+            Property: "FogMode", "enum", "",0
+            Property: "FogEnable", "bool", "",0
+        }
+    }
+    TimelineXTrack: "TimelineTrack::Shot Track 1", "Shot" {
+        Type: "Shot"
+        MultiLayer: 0
+        Properties60:  {
+            Property: "Muted", "bool", "",0
+            Property: "Soloed", "bool", "",0
+            Property: "Tracks", "object", ""
+            Property: "Clips", "object", ""
+            Property: "ShowBackplate", "bool", "",1
+        }
+        State: 0
+        ViewMinimized: 0
+        TrackHeight: 0
+        ShowBackplate: 1
+    }
+}
+
+;Object relations
+;------------------------------------------------------------------
+
+Relations:  {
+    Model: "Model::Producer Perspective", "Camera" {
+    }
+    Model: "Model::Producer Front", "Camera" {
+    }
+    Model: "Model::Producer Back", "Camera" {
+    }
+    Model: "Model::Producer Right", "Camera" {
+    }
+    Model: "Model::Producer Left", "Camera" {
+    }
+    Model: "Model::Producer Top", "Camera" {
+    }
+    Model: "Model::Producer Bottom", "Camera" {
+    }
+    Model: "Model::Camera Switcher", "CameraSwitcher" {
+    }
+    Model: "Model::Cube", "" {
+    }
+    GlobalShading: "Global Light", "Light" {
+    }
+    TimelineXTrack: "TimelineTrack::Shot Track 1", "Shot" {
+    }
+}
+
+;Object connections
+;------------------------------------------------------------------
+
+Connections:  {
+    Connect: "OO", "Model::Cube", "Model::Scene"
+    Connect: "OO", "TimelineTrack::Shot Track 1", "Timeline::Edit root"
+}
+
+;Object data
+;------------------------------------------------------------------
+
+ObjectData:  {
+}
+
+;Version 5 settings
+;------------------------------------------------------------------
+
+Version5:  {
+    AudioInput:  {
+        Name: "Intel(r) Integrated Audio"
+        Format: 2098178
+        Online: 0
+        Record: 0
+        RecordPath: ""
+        Destination: ""
+        LiveDelay: 0
+    }
+    KEEPACTIVE: 0
+    
+    RendererSetting:  {
+        DefaultCamera: "Model::Producer Perspective"
+        DefaultViewingMode: 0
+    }
+    
+    
+    ;Group Manager Section 
+    ; ----------------------------------------------------
+    GroupManager:  {
+    }
+    
+    ; TimelineX section
+    ; ----------------------------------------------------
+    
+    GlobalTimelineX:  {
+        TimeDiscontinuity: 1
+        TimeReferential: 0
+        EditStartEnd: 0,230930790000
+        EditZoomStartEnd: 0,230930790000
+    }
+    StoryOptions:  {
+    }
+    GlobalNLE:  {
+        Version: 7
+        Edit: "Edit" {
+            IsCurrent: 1
+            Models: 0
+            ResultTrack:  {
+                TakeName: "NoTake"
+                Start: -230930790000
+                Stop: 1385584740000
+                Ghost: 1
+                T: 0,0,0
+                R: 0,0,0
+            }
+            IsLocal: 0
+            StartRefTrackIdx: -1
+            StopRefTrackIdx: -1
+            StartRatio: 0.5
+            StopRatio: 0.5
+            KeepActive: 0
+            Start: 0
+            Stop: 230930790000
+        }
+    }
+    Settings:  {
+        TimeMode: 3
+        TimeFormat: 1
+        FrameRate: "30"
+        SnapOnFrames: 1
+        ReferenceTimeIndex: -1
+    }
+    
+    ;Renderer Tool Options
+    ; ----------------------------------------------------
+    RendererTools:  {
+        Version: 103
+        StartTime: "0"
+        StopTime: "0"
+        StepTime: "1"
+        OutputFormat: "AVI"
+        OutputPath: "c:\temp\Output.avi"
+        Format: "From Camera"
+        FieldMode: 0
+        Quality: 24
+        RendererAntialing: 0
+        ModelsOnly: 0
+        ViewingMode: 3
+        RenderAudio: 0
+        AudioFormat: 2098178
+        ShowCameraLabel: 0
+        ShowTimeCode: 0
+        ShowSafeArea: 0
+    }
+    
+    CHARACTER_TOOL:  {
+        KEYING_MODE: 0
+        IK_MANIP: 0
+        SYMETRY_EDIT: 1
+        MARKERSET_VISIBILITY: 1
+        FLOOR_CONTACT_VISIBILITY: 1
+        FINGER_TIPS_VISIBILITY: 0
+        REACH_OVERRIDE: 1
+        RESIST_OVERRIDE: 1
+    }
+    
+    ; Serial Manager Section 
+    ; ----------------------------------------------------
+    SerialManager:  {
+    }
+    "Transport Tool Settings":  {
+        "ZoomBar Settings":  {
+            "Take 001":  {
+                ZoomWindowMode: 1
+                ZoomWindowTime: 57732697500,173198092500
+            }
+        }
+        "Audio Display Settings":  {
+            AudioDisplay: 1
+            AudioClipName: ""
+            AudioTrackName: ""
+            AudioLeftChannelActive: 1
+            AudioRightChannelActive: 1
+        }
+    }
+    "FCurve Tool Settings":  {
+        "FCurve Editor Settings":  {
+            "Audio Display Settings":  {
+                AudioDisplay: 1
+                AudioClipName: ""
+                AudioTrackName: ""
+                AudioLeftChannelActive: 1
+                AudioRightChannelActive: 1
+            }
+        }
+    }
+}
+; HierarchyView section 
+; ----------------------------------------------------
+HierarchyView:  {
+    ShowGrid: 1
+    ObjectsAttributes:  {
+        Name: "Model::Cube" {
+            X: 75
+            Y: 0
+            Expanded: 4
+        }
+    }
+}
+; Takes and animation section
+; ----------------------------------------------------
+
+Takes:  {
+    Current: "Take 001"
+    Take: "Take 001" {
+        FileName: "Take_001.tak"
+        LocalTime: 0,230930790000
+        ReferenceTime: 0,230930790000
+        Comments: ""
+        TimeWarps:  {
+            Version: 100
+        }
+        LayerNames:  {
+            Version: 100
+            LN: 1, "Layer  1"
+            CurrentLayer: 0
+        }
+        
+        ; Model animation
+        ; ----------------------------------------------------
+        
+        Model: "Model::Camera Switcher" {
+            Version: 1.1
+            Channel: "Transform" {
+                Channel: "T" {
+                    Channel: "X" {
+                        Default: 0
+                        Color: 1,0,0
+                    }
+                    Channel: "Y" {
+                        Default: 0
+                        Color: 0,1,0
+                    }
+                    Channel: "Z" {
+                        Default: 0
+                        Color: 0,0,1
+                    }
+                    LayerType: 1
+                }
+                Channel: "R" {
+                    Channel: "X" {
+                        Default: 0
+                        Color: 1,0,0
+                    }
+                    Channel: "Y" {
+                        Default: 0
+                        Color: 0,1,0
+                    }
+                    Channel: "Z" {
+                        Default: 0
+                        Color: 0,0,1
+                    }
+                    LayerType: 2
+                }
+                Channel: "S" {
+                    Channel: "X" {
+                        Default: 1
+                        Color: 1,0,0
+                    }
+                    Channel: "Y" {
+                        Default: 1
+                        Color: 0,1,0
+                    }
+                    Channel: "Z" {
+                        Default: 1
+                        Color: 0,0,1
+                    }
+                    LayerType: 3
+                }
+            }
+            Channel: "Camera Index" {
+                Default: 0
+                Color: 0.75,0,0
+                LayerType: 1
+            }
+        }
+        
+        Model: "Model::Cube" {
+            Version: 1.1
+            Channel: "Transform" {
+                Channel: "T" {
+                    Channel: "X" {
+                        Default: 0
+                        Color: 1,0,0
+                    }
+                    Channel: "Y" {
+                        Default: 0
+                        Color: 0,1,0
+                    }
+                    Channel: "Z" {
+                        Default: 0
+                        Color: 0,0,1
+                    }
+                    LayerType: 1
+                }
+                Channel: "R" {
+                    Channel: "X" {
+                        Default: 0
+                        Color: 1,0,0
+                    }
+                    Channel: "Y" {
+                        Default: 0
+                        Color: 0,1,0
+                    }
+                    Channel: "Z" {
+                        Default: 0
+                        Color: 0,0,1
+                    }
+                    LayerType: 2
+                }
+                Channel: "S" {
+                    Channel: "X" {
+                        Default: 1
+                        Color: 1,0,0
+                    }
+                    Channel: "Y" {
+                        Default: 1
+                        Color: 0,1,0
+                    }
+                    Channel: "Z" {
+                        Default: 1
+                        Color: 0,0,1
+                    }
+                    LayerType: 3
+                }
+            }
+        }
+        
+    }
+}
