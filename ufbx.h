@@ -1321,6 +1321,15 @@ struct ufbx_mesh {
 	ufbx_uv_set_list uv_sets;
 	ufbx_color_set_list color_sets;
 
+	// Vertex attribute layers that exist in the file but were not loaded,
+	// see `ufbx_load_opts.skip_vertex_*`.
+	// NOTE: The corresponding attribute above is empty when this is `true`.
+	bool skipped_vertex_normals;
+	bool skipped_vertex_tangents;
+	bool skipped_vertex_bitangents;
+	bool skipped_vertex_colors;
+	bool skipped_vertex_uvs;
+
 	// Materials used by the mesh.
 	// NOTE: These can be wrong if you want to support per-instance materials!
 	// Use `ufbx_node.materials[]` to get the per-instance materials at the same indices.
@@ -4750,6 +4759,18 @@ typedef struct ufbx_load_opts {
 
 	// Skip computing `ufbx_mesh.material_parts[]` and `ufbx_mesh.face_group_parts[]`.
 	bool skip_mesh_parts;
+
+	// Skip loading individual vertex attribute layers, saving memory and load
+	// time for files that don't need them. The corresponding `ufbx_mesh`
+	// attribute (eg. `ufbx_mesh.vertex_color`) will be left empty, and the
+	// attribute layer itself is not retained in the resulting scene.
+	// NOTE: These work at array parse time, so the data is not even inflated.
+	// NOTE: Requires `ufbx_load_opts.strict == false`.
+	bool skip_vertex_normals;
+	bool skip_vertex_tangents;
+	bool skip_vertex_bitangents;
+	bool skip_vertex_colors;
+	bool skip_vertex_uvs;
 
 	// Clean-up skin weights by removing negative, zero and NAN weights.
 	bool clean_skin_weights;

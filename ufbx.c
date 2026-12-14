@@ -8151,7 +8151,7 @@ static bool ufbxi_is_array_node(ufbxi_context *uc, ufbxi_parse_state parent, con
 			info->flags = UFBXI_ARRAY_FLAG_RESULT | UFBXI_ARRAY_FLAG_PAD_BEGIN;
 			return true;
 		} else if (name == ufbxi_Normals) {
-			info->type = uc->opts.ignore_geometry ? '-' : 'r';
+			info->type = (uc->opts.ignore_geometry || uc->opts.skip_vertex_normals) ? '-' : 'r';
 			info->flags = UFBXI_ARRAY_FLAG_RESULT | UFBXI_ARRAY_FLAG_PAD_BEGIN;
 			return true;
 		} else if (name == ufbxi_Materials) {
@@ -8237,15 +8237,15 @@ static bool ufbxi_is_array_node(ufbxi_context *uc, ufbxi_parse_state parent, con
 
 	case UFBXI_PARSE_LAYER_ELEMENT_NORMAL:
 		if (name == ufbxi_Normals) {
-			info->type = uc->opts.ignore_geometry ? '-' : 'r';
+			info->type = (uc->opts.ignore_geometry || uc->opts.skip_vertex_normals) ? '-' : 'r';
 			info->flags = UFBXI_ARRAY_FLAG_RESULT | UFBXI_ARRAY_FLAG_PAD_BEGIN;
 			return true;
 		} else if (name == ufbxi_NormalsIndex) {
-			info->type = uc->opts.ignore_geometry ? '-' : 'i';
+			info->type = (uc->opts.ignore_geometry || uc->opts.skip_vertex_normals) ? '-' : 'i';
 			info->flags = UFBXI_ARRAY_FLAG_RESULT;
 			return true;
 		} else if (name == ufbxi_NormalsW) {
-			info->type = uc->retain_vertex_w ? 'r' : '-';
+			info->type = (uc->retain_vertex_w && !uc->opts.skip_vertex_normals) ? 'r' : '-';
 			info->flags = UFBXI_ARRAY_FLAG_RESULT | UFBXI_ARRAY_FLAG_PAD_BEGIN;
 			return true;
 		}
@@ -8253,15 +8253,15 @@ static bool ufbxi_is_array_node(ufbxi_context *uc, ufbxi_parse_state parent, con
 
 	case UFBXI_PARSE_LAYER_ELEMENT_BINORMAL:
 		if (name == ufbxi_Binormals) {
-			info->type = uc->opts.ignore_geometry ? '-' : 'r';
+			info->type = (uc->opts.ignore_geometry || uc->opts.skip_vertex_bitangents) ? '-' : 'r';
 			info->flags = UFBXI_ARRAY_FLAG_RESULT | UFBXI_ARRAY_FLAG_PAD_BEGIN;
 			return true;
 		} else if (name == ufbxi_BinormalsIndex) {
-			info->type = uc->opts.ignore_geometry ? '-' : 'i';
+			info->type = (uc->opts.ignore_geometry || uc->opts.skip_vertex_bitangents) ? '-' : 'i';
 			info->flags = UFBXI_ARRAY_FLAG_RESULT;
 			return true;
 		} else if (name == ufbxi_BinormalsW) {
-			info->type = uc->retain_vertex_w ? 'r' : '-';
+			info->type = (uc->retain_vertex_w && !uc->opts.skip_vertex_bitangents) ? 'r' : '-';
 			info->flags = UFBXI_ARRAY_FLAG_RESULT | UFBXI_ARRAY_FLAG_PAD_BEGIN;
 			return true;
 		}
@@ -8269,15 +8269,15 @@ static bool ufbxi_is_array_node(ufbxi_context *uc, ufbxi_parse_state parent, con
 
 	case UFBXI_PARSE_LAYER_ELEMENT_TANGENT:
 		if (name == ufbxi_Tangents) {
-			info->type = uc->opts.ignore_geometry ? '-' : 'r';
+			info->type = (uc->opts.ignore_geometry || uc->opts.skip_vertex_tangents) ? '-' : 'r';
 			info->flags = UFBXI_ARRAY_FLAG_RESULT | UFBXI_ARRAY_FLAG_PAD_BEGIN;
 			return true;
 		} else if (name == ufbxi_TangentsIndex) {
-			info->type = uc->opts.ignore_geometry ? '-' : 'i';
+			info->type = (uc->opts.ignore_geometry || uc->opts.skip_vertex_tangents) ? '-' : 'i';
 			info->flags = UFBXI_ARRAY_FLAG_RESULT;
 			return true;
 		} else if (name == ufbxi_TangentsW) {
-			info->type = uc->retain_vertex_w ? 'r' : '-';
+			info->type = (uc->retain_vertex_w && !uc->opts.skip_vertex_tangents) ? 'r' : '-';
 			info->flags = UFBXI_ARRAY_FLAG_RESULT | UFBXI_ARRAY_FLAG_PAD_BEGIN;
 			return true;
 		}
@@ -8285,11 +8285,11 @@ static bool ufbxi_is_array_node(ufbxi_context *uc, ufbxi_parse_state parent, con
 
 	case UFBXI_PARSE_LAYER_ELEMENT_UV:
 		if (name == ufbxi_UV) {
-			info->type = uc->opts.ignore_geometry ? '-' : 'r';
+			info->type = (uc->opts.ignore_geometry || uc->opts.skip_vertex_uvs) ? '-' : 'r';
 			info->flags = UFBXI_ARRAY_FLAG_RESULT | UFBXI_ARRAY_FLAG_PAD_BEGIN;
 			return true;
 		} else if (name == ufbxi_UVIndex) {
-			info->type = uc->opts.ignore_geometry ? '-' : 'i';
+			info->type = (uc->opts.ignore_geometry || uc->opts.skip_vertex_uvs) ? '-' : 'i';
 			info->flags = UFBXI_ARRAY_FLAG_RESULT;
 			return true;
 		}
@@ -8297,11 +8297,11 @@ static bool ufbxi_is_array_node(ufbxi_context *uc, ufbxi_parse_state parent, con
 
 	case UFBXI_PARSE_LAYER_ELEMENT_COLOR:
 		if (name == ufbxi_Colors) {
-			info->type = uc->opts.ignore_geometry ? '-' : 'r';
+			info->type = (uc->opts.ignore_geometry || uc->opts.skip_vertex_colors) ? '-' : 'r';
 			info->flags = UFBXI_ARRAY_FLAG_RESULT | UFBXI_ARRAY_FLAG_PAD_BEGIN;
 			return true;
 		} else if (name == ufbxi_ColorIndex) {
-			info->type = uc->opts.ignore_geometry ? '-' : 'i';
+			info->type = (uc->opts.ignore_geometry || uc->opts.skip_vertex_colors) ? '-' : 'i';
 			info->flags = UFBXI_ARRAY_FLAG_RESULT;
 			return true;
 		}
@@ -8384,11 +8384,11 @@ static bool ufbxi_is_array_node(ufbxi_context *uc, ufbxi_parse_state parent, con
 
 	case UFBXI_PARSE_GEOMETRY_UV_INFO:
 		if (name == ufbxi_TextureUV) {
-			info->type = uc->opts.ignore_geometry ? '-' : 'r';
+			info->type = (uc->opts.ignore_geometry || uc->opts.skip_vertex_uvs) ? '-' : 'r';
 			info->flags = UFBXI_ARRAY_FLAG_RESULT | UFBXI_ARRAY_FLAG_PAD_BEGIN;
 			return true;
 		} else if (name == ufbxi_TextureUVVerticeIndex) {
-			info->type = uc->opts.ignore_geometry ? '-' : 'i';
+			info->type = (uc->opts.ignore_geometry || uc->opts.skip_vertex_uvs) ? '-' : 'i';
 			info->flags = UFBXI_ARRAY_FLAG_RESULT | UFBXI_ARRAY_FLAG_PAD_BEGIN;
 			return true;
 		}
@@ -12742,6 +12742,24 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_warn_polygon_mapping(ufbxi_conte
 	return 1;
 }
 
+// NOTE: Attributes skipped via `ufbx_load_opts.skip_vertex_*` are stored as
+// ignored arrays (type `'-'`), remember which ones the file actually had so
+// callers can tell a skipped attribute apart from a missing one.
+static ufbxi_noinline void ufbxi_mark_skipped_vertex_element(ufbx_mesh *mesh, const char *data_name)
+{
+	if (!strcmp(data_name, ufbxi_Normals)) {
+		mesh->skipped_vertex_normals = true;
+	} else if (!strcmp(data_name, ufbxi_Tangents)) {
+		mesh->skipped_vertex_tangents = true;
+	} else if (!strcmp(data_name, ufbxi_Binormals)) {
+		mesh->skipped_vertex_bitangents = true;
+	} else if (!strcmp(data_name, ufbxi_Colors)) {
+		mesh->skipped_vertex_colors = true;
+	} else if (!strcmp(data_name, ufbxi_UV) || !strcmp(data_name, ufbxi_TextureUV)) {
+		mesh->skipped_vertex_uvs = true;
+	}
+}
+
 ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_vertex_element(ufbxi_context *uc, ufbx_mesh *mesh, ufbxi_node *node,
 	ufbx_vertex_attrib *attrib, const char *data_name, const char *index_name, const char *w_name, char data_type, size_t num_components)
 {
@@ -12749,6 +12767,13 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_vertex_element(ufbxi_contex
 
 	ufbxi_value_array *data = ufbxi_find_array(node, data_name, data_type);
 	ufbxi_value_array *indices = ufbxi_find_array(node, index_name, 'i');
+
+	if (!data) {
+		ufbxi_node *data_node = ufbxi_find_child_strcmp(node, data_name);
+		if (data_node && data_node->array && data_node->array->type == '-') {
+			ufbxi_mark_skipped_vertex_element(mesh, data_name);
+		}
+	}
 
 	if (!uc->opts.strict) {
 		if (!data) return 1;
@@ -16338,9 +16363,12 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_mesh(ufbxi_context *
 		ufbxi_check(ufbxi_read_vertex_element(uc, mesh, uv_info, (ufbx_vertex_attrib*)&set->vertex_uv,
 			ufbxi_TextureUV, ufbxi_TextureUVVerticeIndex, NULL, 'r', 2));
 
-		mesh->uv_sets.data = set;
-		mesh->uv_sets.count = 1;
-		mesh->vertex_uv = set->vertex_uv;
+		// NOTE: Don't publish an empty UV set (eg. `ufbx_load_opts.skip_vertex_uvs`)
+		if (set->vertex_uv.exists) {
+			mesh->uv_sets.data = set;
+			mesh->uv_sets.count = 1;
+			mesh->vertex_uv = set->vertex_uv;
+		}
 	}
 
 	// Material indices
