@@ -32,7 +32,7 @@ UFBXT_FILE_TEST(maya_interpolation_modes)
 	ufbx_anim_layer *layer = scene->anim_layers.data[0];
 	for (size_t i = 0; i < layer->anim_values.count; i++) {
 		ufbx_anim_value *value = layer->anim_values.data[i];
-		if (strcmp(value->name.data, "Lcl Translation")) continue;
+		if (!(!strcmp(value->name.data, "Lcl Translation") || !strcmp(value->name.data, "T"))) continue;
 		ufbx_anim_curve *curve = value->curves[0];
 
 		size_t num_keys = 12;
@@ -115,7 +115,7 @@ UFBXT_FILE_TEST(maya_auto_clamp)
 	ufbx_anim_layer *layer = scene->anim_layers.data[0];
 	for (size_t i = 0; i < layer->anim_values.count; i++) {
 		ufbx_anim_value *value = layer->anim_values.data[i];
-		if (strcmp(value->name.data, "Lcl Translation")) continue;
+		if (!(!strcmp(value->name.data, "Lcl Translation") || !strcmp(value->name.data, "T"))) continue;
 		ufbx_anim_curve *curve = value->curves[0];
 		ufbxt_assert(curve->keyframes.count == 4);
 
