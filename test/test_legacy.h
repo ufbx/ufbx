@@ -348,3 +348,44 @@ UFBXT_FILE_TEST_OPTS_FLAGS(motionbuilder7_cube, ufbxt_retain_dom_opts, UFBXT_FIL
 	ufbxt_assert(zoom->values.data[1].value_int == 173198092500);
 }
 #endif
+
+UFBXT_FILE_TEST_FLAGS(c4d10_cube, UFBXT_FILE_TEST_FLAG_ALLOW_INVALID_UNICODE | UFBXT_FILE_TEST_FLAG_ALLOW_STRICT_ERROR)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Cube");
+	ufbxt_assert(node);
+
+	ufbx_mesh *mesh = node->mesh;
+	ufbxt_assert(mesh);
+}
+#endif
+
+UFBXT_FILE_TEST_FLAGS(c4d10_sausage, UFBXT_FILE_TEST_FLAG_ALLOW_INVALID_UNICODE | UFBXT_FILE_TEST_FLAG_ALLOW_STRICT_ERROR)
+#if UFBXT_IMPL
+{
+	{
+		ufbx_node *node = ufbx_find_node(scene, "Capsule");
+		ufbxt_assert(node);
+
+		ufbx_mesh *mesh = node->mesh;
+		ufbxt_assert(mesh);
+	}
+
+	const char *joints[] = { "Joint", "Joint.1", "Joint.2" };
+	for (size_t i = 0; i < 3; i++) {
+		ufbx_node *joint = ufbx_find_node(scene, joints[i]);
+		ufbxt_assert(joint);
+
+		if (i > 0) {
+			ufbx_node *parent = ufbx_find_node(scene, joints[i - 1]);
+			ufbxt_assert(joint->parent == parent);
+		}
+
+		ufbx_bone *bone = joint->bone;
+		ufbxt_assert(bone);
+	}
+
+	ufbxt_check_frame(scene, err, false, "c4d10_sausage_16", NULL, 16.0/30.0);
+	ufbxt_check_frame(scene, err, false, "c4d10_sausage_30", NULL, 30.0/30.0);
+}
+#endif
