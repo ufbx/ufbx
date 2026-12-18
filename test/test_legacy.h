@@ -440,3 +440,25 @@ UFBXT_FILE_TEST_FLAGS(c4d10_materials, UFBXT_FILE_TEST_FLAG_ALLOW_INVALID_UNICOD
 	}
 }
 #endif
+
+UFBXT_FILE_TEST_FLAGS(c4d10_single_texture, UFBXT_FILE_TEST_FLAG_ALLOW_INVALID_UNICODE | UFBXT_FILE_TEST_FLAG_ALLOW_STRICT_ERROR)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Cube");
+	ufbxt_assert(node);
+
+	ufbx_mesh *mesh = node->mesh;
+	ufbxt_assert(mesh);
+	ufbxt_assert(mesh->face_material.count == 6);
+
+	ufbxt_assert(node->materials.count == 1);
+
+	ufbx_material *mat = node->materials.data[0];
+	ufbxt_assert(mat);
+	ufbxt_assert(!strcmp(mat->name.data, "Mat"));
+
+	ufbx_texture *tex = mat->fbx.diffuse_color.texture;
+	ufbxt_assert(tex);
+	ufbxt_assert(!strcmp(tex->name.data, "Mat:tEX"));
+}
+#endif
