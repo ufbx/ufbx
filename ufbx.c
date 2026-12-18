@@ -7869,6 +7869,14 @@ static ufbxi_node *ufbxi_find_child_strcmp(ufbxi_node *node, const char *name)
 	return NULL;
 }
 
+ufbxi_nodiscard static ufbxi_forceinline int ufbxi_find_val1_strcmp(ufbxi_node *node, const char *name, const char *fmt, void *v0)
+{
+	ufbxi_node *child = ufbxi_find_child_strcmp(node, name);
+	if (!child) return 0;
+	if (!ufbxi_get_val_at(child, 0, fmt[0], v0)) return 0;
+	return 1;
+}
+
 // -- Element extra data allocation
 
 ufbxi_nodiscard static ufbxi_noinline void *ufbxi_push_element_extra_size(ufbxi_context *uc, uint32_t id, size_t size)
@@ -16427,25 +16435,8 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_mesh(ufbxi_context *
 		mesh->vertex_uv = set->vertex_uv;
 	}
 
-	// Texture IDs similar to 6x00 per-face texture data
-	// Only one channel and no layer information to determine texture type, so assume "Diffuse"
-	ufbxi_value_array *texture_id_arr = ufbxi_find_array(node, ufbxi_TextureId, 'i');
-	if (texture_id_arr) {
-		ufbxi_tmp_mesh_texture *tex = ufbxi_push_zero(&uc->tmp, ufbxi_tmp_mesh_texture, 1);
-		ufbxi_check(tex);
-		tex->face_texture = (uint32_t*)texture_id_arr->data;
-		tex->num_faces = texture_id_arr->size;
-
-		tex->prop_name = ufbxi_str_c("Diffuse");
-		ufbxi_check(ufbxi_push_string_place_str(&uc->string_pool, &tex->prop_name, false));
-		tex->all_same = false;
-
-		ufbxi_mesh_extra *extra = ufbxi_push_element_extra(uc, mesh->element.element_id, ufbxi_mesh_extra);
-		ufbxi_check(extra);
-		extra->texture_count = 1;
-		extra->texture_arr = tex;
-		ufbxi_check(extra->texture_arr);
-	}
+	const char *texture_mode = "";
+	ufbxi_ignore(ufbxi_find_val1_strcmp(node, "TextureMode", "C", &texture_mode));
 
 	// Material indices
 	{
@@ -16475,6 +16466,7 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_mesh(ufbxi_context *
 
 	uint64_t skin_fbx_id = 0;
 	ufbx_skin_deformer *skin = NULL;
+	bool has_texture = false;
 
 	// Materials, Textures, Skin Clusters
 	ufbxi_for(ufbxi_node, child, node->children, node->num_children) {
@@ -16492,6 +16484,7 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_mesh(ufbxi_context *
 			ufbxi_check(ufbxi_split_type_and_name(uc, type_and_name, &type, &name));
 			ufbxi_check(ufbxi_read_legacy_texture(uc, child, &fbx_id, name.data));
 			ufbxi_check(ufbxi_connect_oo(uc, fbx_id, info->fbx_id));
+			has_texture = true;
 		} else if (child->name == ufbxi_Link) {
 			uint64_t fbx_id = 0;
 			ufbx_string type_and_name, type, name;
@@ -16508,6 +16501,37 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_mesh(ufbxi_context *
 				ufbxi_check(ufbxi_connect_oo(uc, skin_fbx_id, info->fbx_id));
 			}
 			ufbxi_check(ufbxi_connect_oo(uc, fbx_id, skin_fbx_id));
+		}
+	}
+
+	// Texture IDs similar to 6x00 per-face texture data
+	// Only one channel and no layer information to determine texture type, so assume "Diffuse"
+	if (has_texture) {
+		ufbxi_tmp_mesh_texture *tex = NULL;
+
+		if (texture_mode == ufbxi_ByPolygon) {
+			ufbxi_value_array *texture_id_arr = ufbxi_find_array(node, ufbxi_TextureId, 'i');
+			if (texture_id_arr) {
+				tex = ufbxi_push_zero(&uc->tmp, ufbxi_tmp_mesh_texture, 1);
+				ufbxi_check(tex);
+				tex->face_texture = (uint32_t*)texture_id_arr->data;
+				tex->num_faces = texture_id_arr->size;
+			}
+		} else if (!strcmp(texture_mode, "ByModel")) {
+			// Looks like there `ByModel` has nothing to distinguish the texture index, assume `0`.
+			tex = ufbxi_push_zero(&uc->tmp, ufbxi_tmp_mesh_texture, 1);
+			ufbxi_check(tex);
+			tex->all_same = true;
+		}
+
+		if (tex) {
+			tex->prop_name = ufbxi_str_c("Diffuse");
+			ufbxi_check(ufbxi_push_string_place_str(&uc->string_pool, &tex->prop_name, false));
+
+			ufbxi_mesh_extra *extra = ufbxi_push_element_extra(uc, mesh->element.element_id, ufbxi_mesh_extra);
+			ufbxi_check(extra);
+			extra->texture_count = 1;
+			extra->texture_arr = tex;
 		}
 	}
 
