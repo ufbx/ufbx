@@ -7869,6 +7869,14 @@ static ufbxi_node *ufbxi_find_child_strcmp(ufbxi_node *node, const char *name)
 	return NULL;
 }
 
+ufbxi_nodiscard static ufbxi_forceinline int ufbxi_find_val1_strcmp(ufbxi_node *node, const char *name, const char *fmt, void *v0)
+{
+	ufbxi_node *child = ufbxi_find_child_strcmp(node, name);
+	if (!child) return 0;
+	if (!ufbxi_get_val_at(child, 0, fmt[0], v0)) return 0;
+	return 1;
+}
+
 // -- Element extra data allocation
 
 ufbxi_nodiscard static ufbxi_noinline void *ufbxi_push_element_extra_size(ufbxi_context *uc, uint32_t id, size_t size)
@@ -8161,6 +8169,10 @@ static bool ufbxi_is_array_node(ufbxi_context *uc, ufbxi_parse_state parent, con
 		} else if (name == ufbxi_PolygonVertexIndex) {
 			info->type = uc->opts.ignore_geometry ? '-' : 'i';
 			info->flags = UFBXI_ARRAY_FLAG_RESULT;
+			return true;
+		} else if (name == ufbxi_TextureId) {
+			info->type = uc->opts.ignore_geometry ? '-' : 'i';
+			info->flags |= UFBXI_ARRAY_FLAG_TMP_BUF;
 			return true;
 		} else if (name == ufbxi_Children) {
 			info->type = 's';
@@ -12308,6 +12320,30 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_split_type_and_name(ufbxi_contex
 	return 1;
 }
 
+ufbxi_nodiscard ufbxi_noinline static int ufbxi_join_type_and_name(ufbxi_context *uc, ufbx_string *type_and_name, ufbx_string type, ufbx_string name)
+{
+	const size_t length = type.length + name.length + 2;
+	char *dst = ufbxi_push(&uc->tmp_stack, char, length);
+	ufbxi_check(dst);
+
+	if (uc->from_ascii) {
+		memcpy(dst, type.data, type.length);
+		memcpy(dst + type.length, "::", 2);
+		memcpy(dst + type.length + 2, name.data, name.length);
+	} else {
+		memcpy(dst, name.data, name.length);
+		memcpy(dst + name.length, "\x00\x01", 2);
+		memcpy(dst + name.length + 2, type.data, type.length);
+	}
+
+	type_and_name->data = dst;
+	type_and_name->length = length;
+	ufbxi_check(ufbxi_push_string_place_str(&uc->string_pool, type_and_name, true));
+
+	ufbxi_pop(&uc->tmp_stack, char, length, NULL);
+	return 1;
+}
+
 ufbxi_nodiscard ufbxi_noinline static int ufbxi_insert_fbx_id(ufbxi_context *uc, uint64_t fbx_id, uint32_t element_id)
 {
 	uint32_t hash = ufbxi_hash64(fbx_id);
@@ -16066,6 +16102,16 @@ static const ufbxi_legacy_prop ufbxi_legacy_material_props[] = {
 	{ ufbxi_SpecularColor, UFBX_PROP_COLOR, "Specular", "RRR" },
 };
 
+// Must be alphabetically sorted!
+static const ufbxi_legacy_prop ufbxi_legacy_texture_props[] = {
+	{ ufbxi_Rotation, UFBX_PROP_VECTOR, "Rotation", "RRR" },
+	{ ufbxi_Scaling, UFBX_PROP_VECTOR, "Scaling", "RR1" },
+	{ ufbxi_Translation, UFBX_PROP_VECTOR, "Translation", "RR0" },
+	{ ufbxi_UVSwap, UFBX_PROP_BOOLEAN, "SwapUV", "L" },
+	{ ufbxi_WrapModeU, UFBX_PROP_INTEGER, "WrapU", "L" },
+	{ ufbxi_WrapModeV, UFBX_PROP_INTEGER, "WrapV", "L" },
+};
+
 ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_prop(ufbxi_node *node, ufbx_prop *prop, const ufbxi_legacy_prop *legacy_prop)
 {
 	size_t value_ix = 0;
@@ -16116,6 +16162,15 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_prop(ufbxi_node *nod
 			flags |= (uint32_t)UFBX_PROP_FLAG_VALUE_STR;
 			value_ix++;
 			break;
+		case '0':
+		case '1':
+			// Literal 0/1 to pad 2D coordinates to 3D
+			ufbx_assert(value_ix > 0 && value_ix < 4);
+			prop->value_real_arr[value_ix] = c == '1' ? 1.0f : 0.0f;
+			flags &= ~(uint32_t)(UFBX_PROP_FLAG_VALUE_REAL|UFBX_PROP_FLAG_VALUE_VEC2|UFBX_PROP_FLAG_VALUE_VEC3|UFBX_PROP_FLAG_VALUE_VEC4);
+			flags |= (uint32_t)UFBX_PROP_FLAG_VALUE_REAL << value_ix;
+			value_ix++;
+			break;
 		case '_':
 			break;
 		default:
@@ -16164,6 +16219,43 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_material(ufbxi_conte
 	ufbxi_check(material->props.props.data);
 
 	material->shader_prop_prefix = ufbx_empty_string;
+
+	return 1;
+}
+
+ufbxi_nodiscard ufbxi_noinline static uint64_t ufbxi_legacy_video_fbx_id(ufbxi_context *uc, ufbx_string name)
+{
+	ufbx_string type_and_name;
+	ufbxi_check_return(ufbxi_join_type_and_name(uc, &type_and_name, ufbxi_str_c("Video"), name), 0);
+
+	uint64_t fbx_id = ufbxi_synthetic_id_from_string(uc, type_and_name.data);
+	ufbxi_check_return(fbx_id, 0);
+
+	return fbx_id;
+}
+
+ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_texture(ufbxi_context *uc, ufbxi_node *node, uint64_t *p_fbx_id, const char *name)
+{
+	ufbx_texture *ufbxi_restrict texture = ufbxi_push_synthetic_element(uc, p_fbx_id, node, name, ufbx_texture, UFBX_ELEMENT_TEXTURE);
+	ufbxi_check(texture);
+
+	ufbx_prop tmp_props[ufbxi_arraycount(ufbxi_legacy_texture_props)];
+	size_t num_props = ufbxi_read_legacy_props(node, tmp_props, ufbxi_legacy_texture_props, ufbxi_arraycount(ufbxi_legacy_texture_props));
+
+	texture->props.props.count = num_props;
+	texture->props.props.data = ufbxi_push_copy(&uc->result, ufbx_prop, num_props, tmp_props);
+	ufbxi_check(texture->props.props.data);
+
+	texture->relative_filename.data = ufbxi_empty_char;
+	texture->absolute_filename.data = ufbxi_empty_char;
+	texture->filename.data = ufbxi_empty_char;
+
+	ufbx_string video_name;
+	if (ufbxi_find_val1(node, ufbxi_Media, "S", &video_name)) {
+		uint64_t video_fbx_id = ufbxi_legacy_video_fbx_id(uc, video_name);
+		ufbxi_check(video_fbx_id);
+		ufbxi_check(ufbxi_connect_oo(uc, video_fbx_id, *p_fbx_id));
+	}
 
 	return 1;
 }
@@ -16343,6 +16435,9 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_mesh(ufbxi_context *
 		mesh->vertex_uv = set->vertex_uv;
 	}
 
+	const char *texture_mode = "";
+	ufbxi_ignore(ufbxi_find_val1_strcmp(node, "TextureMode", "C", &texture_mode));
+
 	// Material indices
 	{
 		const char *mapping = NULL;
@@ -16371,8 +16466,9 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_mesh(ufbxi_context *
 
 	uint64_t skin_fbx_id = 0;
 	ufbx_skin_deformer *skin = NULL;
+	bool has_texture = false;
 
-	// Materials, Skin Clusters
+	// Materials, Textures, Skin Clusters
 	ufbxi_for(ufbxi_node, child, node->children, node->num_children) {
 		if (child->name == ufbxi_Material) {
 			uint64_t fbx_id = 0;
@@ -16381,6 +16477,14 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_mesh(ufbxi_context *
 			ufbxi_check(ufbxi_split_type_and_name(uc, type_and_name, &type, &name));
 			ufbxi_check(ufbxi_read_legacy_material(uc, child, &fbx_id, name.data));
 			ufbxi_check(ufbxi_connect_oo(uc, fbx_id, info->fbx_id));
+		} else if (child->name == ufbxi_Texture) {
+			uint64_t fbx_id = 0;
+			ufbx_string type_and_name, type, name;
+			ufbxi_check(ufbxi_get_val1(child, "s", &type_and_name));
+			ufbxi_check(ufbxi_split_type_and_name(uc, type_and_name, &type, &name));
+			ufbxi_check(ufbxi_read_legacy_texture(uc, child, &fbx_id, name.data));
+			ufbxi_check(ufbxi_connect_oo(uc, fbx_id, info->fbx_id));
+			has_texture = true;
 		} else if (child->name == ufbxi_Link) {
 			uint64_t fbx_id = 0;
 			ufbx_string type_and_name, type, name;
@@ -16400,6 +16504,37 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_mesh(ufbxi_context *
 		}
 	}
 
+	// Texture IDs similar to 6x00 per-face texture data
+	// Only one channel and no layer information to determine texture type, so assume "Diffuse"
+	if (has_texture) {
+		ufbxi_tmp_mesh_texture *tex = NULL;
+
+		if (texture_mode == ufbxi_ByPolygon) {
+			ufbxi_value_array *texture_id_arr = ufbxi_find_array(node, ufbxi_TextureId, 'i');
+			if (texture_id_arr) {
+				tex = ufbxi_push_zero(&uc->tmp, ufbxi_tmp_mesh_texture, 1);
+				ufbxi_check(tex);
+				tex->face_texture = (uint32_t*)texture_id_arr->data;
+				tex->num_faces = texture_id_arr->size;
+			}
+		} else if (!strcmp(texture_mode, "ByModel")) {
+			// Looks like there `ByModel` has nothing to distinguish the texture index, assume `0`.
+			tex = ufbxi_push_zero(&uc->tmp, ufbxi_tmp_mesh_texture, 1);
+			ufbxi_check(tex);
+			tex->all_same = true;
+		}
+
+		if (tex) {
+			tex->prop_name = ufbxi_str_c("Diffuse");
+			ufbxi_check(ufbxi_push_string_place_str(&uc->string_pool, &tex->prop_name, false));
+
+			ufbxi_mesh_extra *extra = ufbxi_push_element_extra(uc, mesh->element.element_id, ufbxi_mesh_extra);
+			ufbxi_check(extra);
+			extra->texture_count = 1;
+			extra->texture_arr = tex;
+		}
+	}
+
 	mesh->skinned_is_local = true;
 	mesh->skinned_position = mesh->vertex_position;
 	mesh->skinned_normal = mesh->vertex_normal;
@@ -16416,7 +16551,10 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_media(ufbxi_context 
 		ufbxi_for(ufbxi_node, child, videos->children, videos->num_children) {
 			ufbxi_element_info video_info = { 0 };
 			ufbxi_check(ufbxi_get_val1(child, "S", &video_info.name));
-			video_info.fbx_id = ufbxi_push_synthetic_id(uc);
+
+			video_info.fbx_id = ufbxi_legacy_video_fbx_id(uc, video_info.name);
+			ufbxi_check(video_info.fbx_id);
+
 			video_info.dom_node = ufbxi_get_dom_node(uc, node);
 
 			ufbxi_check(ufbxi_read_video(uc, child, &video_info));
@@ -22563,7 +22701,17 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_finalize_scene(ufbxi_context *uc
 
 		texture->video = (ufbx_video*)ufbxi_fetch_dst_element(&texture->element, false, NULL, UFBX_ELEMENT_VIDEO);
 		if (texture->video) {
-			texture->content = texture->video->content;
+			ufbx_video *video = texture->video;
+
+			// Legacy textures do not have their own filenames, but the videos do
+			if (uc->version < 6000) {
+				texture->relative_filename = video->relative_filename;
+				texture->absolute_filename = video->absolute_filename;
+				texture->raw_relative_filename = video->raw_relative_filename;
+				texture->raw_absolute_filename = video->raw_absolute_filename;
+			}
+
+			texture->content = video->content;
 		}
 
 		ufbxi_check(ufbxi_finalize_shader_texture(uc, texture));

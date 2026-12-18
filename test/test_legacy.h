@@ -348,3 +348,117 @@ UFBXT_FILE_TEST_OPTS_FLAGS(motionbuilder7_cube, ufbxt_retain_dom_opts, UFBXT_FIL
 	ufbxt_assert(zoom->values.data[1].value_int == 173198092500);
 }
 #endif
+
+UFBXT_FILE_TEST_FLAGS(c4d10_cube, UFBXT_FILE_TEST_FLAG_ALLOW_INVALID_UNICODE | UFBXT_FILE_TEST_FLAG_ALLOW_STRICT_ERROR)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Cube");
+	ufbxt_assert(node);
+
+	ufbx_mesh *mesh = node->mesh;
+	ufbxt_assert(mesh);
+}
+#endif
+
+UFBXT_FILE_TEST_FLAGS(c4d10_sausage, UFBXT_FILE_TEST_FLAG_ALLOW_INVALID_UNICODE | UFBXT_FILE_TEST_FLAG_ALLOW_STRICT_ERROR)
+#if UFBXT_IMPL
+{
+	{
+		ufbx_node *node = ufbx_find_node(scene, "Capsule");
+		ufbxt_assert(node);
+
+		ufbx_mesh *mesh = node->mesh;
+		ufbxt_assert(mesh);
+	}
+
+	const char *joints[] = { "Joint", "Joint.1", "Joint.2" };
+	for (size_t i = 0; i < 3; i++) {
+		ufbx_node *joint = ufbx_find_node(scene, joints[i]);
+		ufbxt_assert(joint);
+
+		if (i > 0) {
+			ufbx_node *parent = ufbx_find_node(scene, joints[i - 1]);
+			ufbxt_assert(joint->parent == parent);
+		}
+
+		ufbx_bone *bone = joint->bone;
+		ufbxt_assert(bone);
+	}
+
+	ufbxt_check_frame(scene, err, false, "c4d10_sausage_16", NULL, 16.0/30.0);
+	ufbxt_check_frame(scene, err, false, "c4d10_sausage_30", NULL, 30.0/30.0);
+}
+#endif
+
+UFBXT_FILE_TEST_FLAGS(c4d10_materials, UFBXT_FILE_TEST_FLAG_ALLOW_INVALID_UNICODE | UFBXT_FILE_TEST_FLAG_ALLOW_STRICT_ERROR)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Cube");
+	ufbxt_assert(node);
+
+	ufbx_mesh *mesh = node->mesh;
+	ufbxt_assert(mesh);
+	ufbxt_assert(mesh->face_material.count == 6);
+
+	ufbx_material *mat_red = ufbx_find_material(scene, "Red");
+	ufbxt_assert(mat_red);
+	ufbxt_assert(!mat_red->fbx.diffuse_color.texture);
+
+	ufbx_vec3 diffuse = { 0.8f, 0.0f, 0.0f };
+	ufbxt_assert_close_vec3(err, mat_red->fbx.diffuse_color.value_vec3, diffuse);
+
+	ufbx_material *mat_basic = ufbx_find_material(scene, "BasicMaterial");
+	ufbxt_assert(mat_basic);
+
+	{
+		ufbx_texture *tex = mat_basic->fbx.diffuse_color.texture;
+		ufbxt_assert(tex && !strcmp(tex->name.data, "BasicMaterial:tEX"));
+		ufbxt_check_material_texture_ex(scene, tex, "tex/", "checkerboard_diffuse.png", false);
+	}
+
+	ufbx_material *mat_complex = ufbx_find_material(scene, "ComplexMaterial");
+	ufbxt_assert(mat_complex);
+
+	{
+		ufbx_texture *tex = mat_complex->fbx.diffuse_color.texture;
+		ufbxt_assert(tex && !strcmp(tex->name.data, "ComplexMaterial:tEX"));
+		ufbxt_check_material_texture_ex(scene, tex, "tex/", "checkerboard_diffuse.png", false);
+	}
+
+	for (size_t fi = 0; fi < mesh->num_faces; fi++) {
+		ufbx_face face = mesh->faces.data[fi];
+		ufbx_vec3 normal = ufbx_get_weighted_face_normal(&mesh->vertex_position, face);
+		normal = ufbx_vec3_normalize(normal);
+		ufbx_material *mat = mesh->materials.data[mesh->face_material.data[fi]];
+		if (normal.z > 0.5f) {
+			ufbxt_assert(mat == mat_basic);
+		} else if (normal.z < -0.5f) {
+			ufbxt_assert(mat == mat_complex);
+		} else {
+			ufbxt_assert(mat == mat_red);
+		}
+	}
+}
+#endif
+
+UFBXT_FILE_TEST_FLAGS(c4d10_single_texture, UFBXT_FILE_TEST_FLAG_ALLOW_INVALID_UNICODE | UFBXT_FILE_TEST_FLAG_ALLOW_STRICT_ERROR)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "Cube");
+	ufbxt_assert(node);
+
+	ufbx_mesh *mesh = node->mesh;
+	ufbxt_assert(mesh);
+	ufbxt_assert(mesh->face_material.count == 6);
+
+	ufbxt_assert(node->materials.count == 1);
+
+	ufbx_material *mat = node->materials.data[0];
+	ufbxt_assert(mat);
+	ufbxt_assert(!strcmp(mat->name.data, "Mat"));
+
+	ufbx_texture *tex = mat->fbx.diffuse_color.texture;
+	ufbxt_assert(tex);
+	ufbxt_assert(!strcmp(tex->name.data, "Mat:tEX"));
+}
+#endif
