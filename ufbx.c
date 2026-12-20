@@ -9916,7 +9916,7 @@ ufbxi_nodiscard static int ufbxi_ascii_accept(ufbxi_context *uc, char type)
 	}
 }
 
-ufbxi_nodiscard static ufbxi_noinline int ufbxi_ascii_read_int_array(ufbxi_context *uc, char type, size_t *p_num_read)
+ufbxi_nodiscard static ufbxi_noinline int ufbxi_ascii_parse_int_array(ufbxi_context *uc, char type, size_t *p_num_read)
 {
 	ufbxi_ascii *ua = &uc->ascii;
 	if (ua->parse_as_f32) return 1;
@@ -10166,7 +10166,7 @@ ufbxi_noinline static bool ufbxi_ascii_array_task_fn(ufbxi_task *task)
 	return true;
 }
 
-ufbxi_nodiscard static ufbxi_noinline int ufbxi_ascii_read_float_array(ufbxi_context *uc, char type, size_t *p_num_read)
+ufbxi_nodiscard static ufbxi_noinline int ufbxi_ascii_parse_float_array(ufbxi_context *uc, char type, size_t *p_num_read)
 {
 	ufbxi_ascii *ua = &uc->ascii;
 	if (ua->parse_as_f32) return 1;
@@ -10400,9 +10400,9 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_ascii_parse_node(ufbxi_context *
 		if (arr_type) {
 			size_t num_read = 0;
 			if (arr_type == 'f' || arr_type == 'd') {
-				ufbxi_check(ufbxi_ascii_read_float_array(uc, (char)arr_type, &num_read));
+				ufbxi_check(ufbxi_ascii_parse_float_array(uc, (char)arr_type, &num_read));
 			} else if (arr_type == 'i' || arr_type == 'l') {
-				ufbxi_check(ufbxi_ascii_read_int_array(uc, (char)arr_type, &num_read));
+				ufbxi_check(ufbxi_ascii_parse_int_array(uc, (char)arr_type, &num_read));
 			}
 			ufbxi_check(UINT32_MAX - num_values > num_read);
 			num_values += (uint32_t)num_read;
