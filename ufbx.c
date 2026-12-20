@@ -9972,6 +9972,37 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_ascii_parse_int_array(ufbxi_cont
 	return 1;
 }
 
+ufbxi_nodiscard static ufbxi_noinline int ufbxi_ascii_skip_array(ufbxi_context *uc)
+{
+	ufbxi_ascii *ua = &uc->ascii;
+	const char *src = ua->src;
+
+	// Skip in 4KiB chunks to keep the data in L1 between `memchr()` passes
+	size_t skip_end = ufbxi_min_sz(ufbxi_to_size(ua->src_yield - src), 4096);
+
+	// We can skip until the lsat comma before the first `Name:`, end of block, string or comment
+	const char *stop_chars = ":}\";";
+	ufbxi_nounroll for (const char *stop = stop_chars; *stop; stop++) {
+		const char *end = memchr(src, *stop, skip_end);
+		if (end) {
+			skip_end = ufbxi_min_sz(skip_end, ufbxi_to_size(end - src));
+		}
+	}
+
+	const char *end = src + skip_end;
+	ufbxi_nounroll while (end != src && end[-1] != ',') {
+		end -= 1;
+	}
+
+	// Resume conventional parsing if we moved `src`.
+	if (end != ua->src) {
+		ua->src = end;
+		ufbxi_check(ufbxi_ascii_next_token(uc, &ua->token));
+	}
+
+	return 1;
+}
+
 typedef struct {
 	void *arr_data;
 	char arr_type;
@@ -10403,6 +10434,8 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_ascii_parse_node(ufbxi_context *
 				ufbxi_check(ufbxi_ascii_parse_float_array(uc, (char)arr_type, &num_read));
 			} else if (arr_type == 'i' || arr_type == 'l') {
 				ufbxi_check(ufbxi_ascii_parse_int_array(uc, (char)arr_type, &num_read));
+			} else if (arr_type == '-') {
+				ufbxi_check(ufbxi_ascii_skip_array(uc));
 			}
 			ufbxi_check(UINT32_MAX - num_values > num_read);
 			num_values += (uint32_t)num_read;
