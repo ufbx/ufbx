@@ -9996,7 +9996,7 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_ascii_skip_array(ufbxi_context *
 	}
 
 	const char *end = src + skip_end;
-	ufbxi_nounroll while (end != src && end[-1] != ',') {
+	while (end != src && end[-1] != ',') {
 		end -= 1;
 	}
 
