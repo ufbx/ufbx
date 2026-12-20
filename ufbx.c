@@ -9986,7 +9986,7 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_ascii_skip_array(ufbxi_context *
 	const char *src = ua->src;
 	size_t skip_end = ufbxi_min_sz(ufbxi_to_size(ua->src_yield - src), 4096);
 
-	// We can skip until the lsat comma before the first `Name:`, end of block, string or comment
+	// We can skip until the last comma before the first `Name:`, end of block, string or comment
 	const char *stop_chars = ":}\";";
 	ufbxi_nounroll for (const char *stop = stop_chars; *stop; stop++) {
 		const char *end = memchr(src, *stop, skip_end);
