@@ -9975,9 +9975,15 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_ascii_parse_int_array(ufbxi_cont
 ufbxi_nodiscard static ufbxi_noinline int ufbxi_ascii_skip_array(ufbxi_context *uc)
 {
 	ufbxi_ascii *ua = &uc->ascii;
-	const char *src = ua->src;
+
+	// Only start skipping if the next token is a number. We have already parsed the next token,
+	// and on empty arrays we could start skipping over the _next_ one.
+	if (!(ua->token.type == UFBXI_ASCII_INT || ua->token.type == UFBXI_ASCII_FLOAT)) {
+		return 1;
+	}
 
 	// Skip in 4KiB chunks to keep the data in L1 between `memchr()` passes
+	const char *src = ua->src;
 	size_t skip_end = ufbxi_min_sz(ufbxi_to_size(ua->src_yield - src), 4096);
 
 	// We can skip until the lsat comma before the first `Name:`, end of block, string or comment
