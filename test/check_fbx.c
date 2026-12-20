@@ -223,6 +223,12 @@ int check_fbx_main(int argc, char **argv, const char *path)
 			if (++i < argc) position_scale = strtod(argv[i], NULL);
 		} else if (!strcmp(argv[i], "--suffix")) {
 			if (++i < argc) suffix = argv[i];
+		} else if (!strcmp(argv[i], "--ignore-geometry")) {
+			opts.ignore_geometry = true;
+		} else if (!strcmp(argv[i], "--ignore-animation")) {
+			opts.ignore_animation = true;
+		} else if (!strcmp(argv[i], "--ignore-embedded")) {
+			opts.ignore_embedded = true;
 		} else if (argv[i][0] == '-') {
 			fprintf(stderr, "Unrecognized flag: %s\n", argv[i]);
 			exit(1);
@@ -372,6 +378,10 @@ int check_fbx_main(int argc, char **argv, const char *path)
 				#if defined(THREADS)
 					ufbx_os_init_ufbx_thread_pool(&memory_opts.thread_opts.pool, thread_pool);
 				#endif
+
+				memory_opts.ignore_geometry = opts.ignore_geometry;
+				memory_opts.ignore_animation = opts.ignore_animation;
+				memory_opts.ignore_embedded = opts.ignore_embedded;
 
 				uint64_t load_begin = cputime_cpu_tick();
 				ufbx_scene *memory_scene = ufbx_load_memory(fbx_data, fbx_size, &memory_opts, NULL);
