@@ -1,0 +1,620 @@
+; FBX 5.8.0 project file
+; Copyright (C) 1997-2006 Systemes Alias Quebec Inc. and/or its licensors.
+; All Rights Reserved.
+; ----------------------------------------------------
+
+FBXHeaderExtension:  {
+    FBXHeaderVersion: 1003
+    FBXVersion: 5800
+    CreationTimeStamp:  {
+        Version: 1000
+        Year: 2026
+        Month: 12
+        Day: 17
+        Hour: 21
+        Minute: 20
+        Second: 37
+        Millisecond: 0
+    }
+    Creator: "FBX SDK/FBX Plugins build 20051230"
+    OtherFlags:  {
+        FlagPLE: 0
+    }
+}
+CreationTime: "2026-12-17 21:20:37:000"
+Creator: "FBX SDK/FBX Plugins build 20051230"
+Media:  {
+    Video:  {
+    }
+}
+Model: "Model::Cube" {
+    Version: 194
+    MultiLayer: 0
+    MultiTake: 1
+    Shading: Y
+    Culling: "CullingOff"
+    Limits:  {
+        TAuto: 1
+        RAuto: 1
+        SAuto: 1
+    }
+    AnimatedProperty: "mTranslationProperty", "mRotationProperty", "mScalingProperty"
+    Animated: "Lcl Translation", "Lcl Rotation", "Lcl Scaling"
+    GeometryVersion: 123
+    Vertices: -100,-100,100,-100,100,100,100,-100,100,100,100,100,100,-100,-100,100,100,-100,-100,-100,-100,-100,100,-100
+    Normals: -0.577350269189626,-0.577350269189626,0.577350269189626,-0.577350269189626,0.577350269189626,0.577350269189626,0.577350269189626
+     ,-0.577350269189626,0.577350269189626,0.577350269189626,0.577350269189626,0.577350269189626,0.577350269189626,-0.577350269189626
+     ,-0.577350269189626,0.577350269189626,0.577350269189626,-0.577350269189626,-0.577350269189626,-0.577350269189626,-0.577350269189626
+     ,-0.577350269189626,0.577350269189626,-0.577350269189626
+    MaterialAssignation: "AllSame"
+    Materials: 0
+    TextureMode: "ByModel"
+    PolygonVertexIndex: 2,3,1,-1,4,5,3,-3,6,7,5,-5,0,1,7,-7,3,5,7,-2,4,2,0,-7
+    GeometryUVInfo:  {
+        Version: 240
+        MappingInformationType: "NoMappingInformation"
+    }
+    Channel: "Transform" {
+        Channel: "T" {
+            Channel: "X" {
+                Default: 0
+            }
+            Channel: "Y" {
+                Default: 0
+            }
+            Channel: "Z" {
+                Default: 0
+            }
+            LayerType: 1
+        }
+        Channel: "R" {
+            Channel: "X" {
+                Default: 0
+            }
+            Channel: "Y" {
+                Default: -0
+            }
+            Channel: "Z" {
+                Default: 0
+            }
+            LayerType: 2
+        }
+        Channel: "S" {
+            Channel: "X" {
+                Default: 1
+            }
+            Channel: "Y" {
+                Default: 1
+            }
+            Channel: "Z" {
+                Default: 1
+            }
+            LayerType: 3
+        }
+    }
+    Channel: "Visibility" {
+        Default: 1
+        LayerType: 1
+    }
+}
+;Takes and animation section
+;----------------------------------------------------
+
+Takes:  {
+    Current: "C4D Animation Take"
+}
+GoboManager:  {
+}
+AmbientRenderSettings:  {
+    Version: 101
+    AmbientLightColor: 0.4,0.4,0.4,0
+}
+FogOptions:  {
+    FlogEnable: 0
+    FogMode: 0
+    FogDensity: 0.002
+    FogStart: 0.3
+    FogEnd: 1000
+    FogColor: 1,1,1,1
+}
+RendererSetting:  {
+    DefaultCamera: "Producer Perspective"
+    DefaultViewingMode: 0
+}
+Settings:  {
+    Camera: "Producer Perspective" {
+        Version: 194
+        MultiLayer: 0
+        MultiTake: 0
+        Hidden: "True"
+        Shading: W
+        Culling: "CullingOff"
+        Limits:  {
+            TAuto: 1
+            RAuto: 1
+            SAuto: 1
+        }
+        AnimatedProperty: "mTranslationProperty", "mRotationProperty", "mScalingProperty"
+        Animated: "Lcl Translation", "Lcl Rotation", "Lcl Scaling"
+        TypeFlags: "Camera"
+        Version: 220
+        Name: "Model::Producer Perspective"
+        Position: 0,71.3,287.5
+        Up: 0,1,0
+        LookAt: 0,0,0
+        Roll: 0
+        TurnTable: 0
+        Type: 0
+        FormatName: "Custom"
+        AspectType: 0
+        AspectW: 320
+        AspectH: 200
+        PixelRatio: 1
+        NearPlane: 10
+        FarPlane: 4000
+        CameraLock: 0
+        ApertureFormat: "35mm TV Projection"
+        ApertureMode: 2
+        CameraAperture: 0.816,0.612
+        SqueezeRatio: 1
+        FocalLength: 21.3544940948486
+        Aperture: 40
+        FieldOfViewXProperty: 40
+        FieldOfViewYProperty: 40
+        OpticalCenterXProperty: 0
+        OpticalCenterYProperty: 0
+        ViewFrustumPlane: 2
+        BackgroundMode: 0
+        ForegroundTransparent: 1
+        BackgroundTreshold: 0.5
+        DisplayMode: 6
+        ViewFrustumPlaneDistance: 100
+        ViewFrustumPlaneDistanceMode: 0
+        ViewLookAt: 1
+        ViewFrustum: 0
+        ShowGrid: 1
+        ShowAzimut: 1
+        ShowName: 1
+        ShowInfoOnMoving: 1
+        ShowTimeCode: 0
+        DisplaySafeArea: 0
+        SafeAreaStyle: 1
+        DisplaySafeAreaOnRender: 0
+        ShowAudio: 0
+        BackGroundColor: 0,0,0
+        AudioColor: 0,1,0
+        UseFrameColor: 0
+        FrameColor: 0.3,0.3,0.3
+        CameraAndLens:  {
+            DepthOfField: 0,0,3.5,200
+            Antialiasing: 0,0,0.77777
+            OverSampling: 7,1,0
+            UseOverSamplingTime: 1
+        }
+    }
+    Camera: "Producer Top" {
+        Version: 194
+        MultiLayer: 0
+        MultiTake: 0
+        Hidden: "True"
+        Shading: W
+        Culling: "CullingOff"
+        Limits:  {
+            TAuto: 1
+            RAuto: 1
+            SAuto: 1
+        }
+        AnimatedProperty: "mTranslationProperty", "mRotationProperty", "mScalingProperty"
+        Animated: "Lcl Translation", "Lcl Rotation", "Lcl Scaling"
+        TypeFlags: "Camera"
+        Version: 220
+        Name: "Model::Producer Top"
+        Position: 0,4000,0
+        Up: 0,0,-1
+        LookAt: 0,0,0
+        Roll: 0
+        TurnTable: 0
+        Type: 1
+        FormatName: "Custom"
+        AspectType: 0
+        AspectW: 320
+        AspectH: 200
+        PixelRatio: 1
+        NearPlane: 1
+        FarPlane: 30000
+        CameraLock: 0
+        ApertureFormat: "35mm TV Projection"
+        ApertureMode: 2
+        CameraAperture: 0.816,0.612
+        SqueezeRatio: 1
+        FocalLength: 21.3544940948486
+        Aperture: 40
+        FieldOfViewXProperty: 40
+        FieldOfViewYProperty: 40
+        OpticalCenterXProperty: 0
+        OpticalCenterYProperty: 0
+        ViewFrustumPlane: 2
+        BackgroundMode: 0
+        ForegroundTransparent: 1
+        BackgroundTreshold: 0.5
+        DisplayMode: 6
+        ViewFrustumPlaneDistance: 100
+        ViewFrustumPlaneDistanceMode: 0
+        ViewLookAt: 1
+        ViewFrustum: 0
+        ShowGrid: 1
+        ShowAzimut: 1
+        ShowName: 1
+        ShowInfoOnMoving: 1
+        ShowTimeCode: 0
+        DisplaySafeArea: 0
+        SafeAreaStyle: 1
+        DisplaySafeAreaOnRender: 0
+        ShowAudio: 0
+        BackGroundColor: 0,0,0
+        AudioColor: 0,1,0
+        UseFrameColor: 0
+        FrameColor: 0.3,0.3,0.3
+        CameraAndLens:  {
+            DepthOfField: 0,0,3.5,200
+            Antialiasing: 0,0,0.77777
+            OverSampling: 7,1,0
+            UseOverSamplingTime: 1
+        }
+    }
+    Camera: "Producer Front" {
+        Version: 194
+        MultiLayer: 0
+        MultiTake: 0
+        Hidden: "True"
+        Shading: W
+        Culling: "CullingOff"
+        Limits:  {
+            TAuto: 1
+            RAuto: 1
+            SAuto: 1
+        }
+        AnimatedProperty: "mTranslationProperty", "mRotationProperty", "mScalingProperty"
+        Animated: "Lcl Translation", "Lcl Rotation", "Lcl Scaling"
+        TypeFlags: "Camera"
+        Version: 220
+        Name: "Model::Producer Front"
+        Position: 0,0,4000
+        Up: 0,1,0
+        LookAt: 0,0,0
+        Roll: 0
+        TurnTable: 0
+        Type: 1
+        FormatName: "Custom"
+        AspectType: 0
+        AspectW: 320
+        AspectH: 200
+        PixelRatio: 1
+        NearPlane: 1
+        FarPlane: 30000
+        CameraLock: 0
+        ApertureFormat: "35mm TV Projection"
+        ApertureMode: 2
+        CameraAperture: 0.816,0.612
+        SqueezeRatio: 1
+        FocalLength: 21.3544940948486
+        Aperture: 40
+        FieldOfViewXProperty: 40
+        FieldOfViewYProperty: 40
+        OpticalCenterXProperty: 0
+        OpticalCenterYProperty: 0
+        ViewFrustumPlane: 2
+        BackgroundMode: 0
+        ForegroundTransparent: 1
+        BackgroundTreshold: 0.5
+        DisplayMode: 6
+        ViewFrustumPlaneDistance: 100
+        ViewFrustumPlaneDistanceMode: 0
+        ViewLookAt: 1
+        ViewFrustum: 0
+        ShowGrid: 1
+        ShowAzimut: 1
+        ShowName: 1
+        ShowInfoOnMoving: 1
+        ShowTimeCode: 0
+        DisplaySafeArea: 0
+        SafeAreaStyle: 1
+        DisplaySafeAreaOnRender: 0
+        ShowAudio: 0
+        BackGroundColor: 0,0,0
+        AudioColor: 0,1,0
+        UseFrameColor: 0
+        FrameColor: 0.3,0.3,0.3
+        CameraAndLens:  {
+            DepthOfField: 0,0,3.5,200
+            Antialiasing: 0,0,0.77777
+            OverSampling: 7,1,0
+            UseOverSamplingTime: 1
+        }
+    }
+    Camera: "Producer Right" {
+        Version: 194
+        MultiLayer: 0
+        MultiTake: 0
+        Hidden: "True"
+        Shading: W
+        Culling: "CullingOff"
+        Limits:  {
+            TAuto: 1
+            RAuto: 1
+            SAuto: 1
+        }
+        AnimatedProperty: "mTranslationProperty", "mRotationProperty", "mScalingProperty"
+        Animated: "Lcl Translation", "Lcl Rotation", "Lcl Scaling"
+        TypeFlags: "Camera"
+        Version: 220
+        Name: "Model::Producer Right"
+        Position: 4000,0,0
+        Up: 0,1,0
+        LookAt: 0,0,0
+        Roll: 0
+        TurnTable: 0
+        Type: 1
+        FormatName: "Custom"
+        AspectType: 0
+        AspectW: 320
+        AspectH: 200
+        PixelRatio: 1
+        NearPlane: 1
+        FarPlane: 30000
+        CameraLock: 0
+        ApertureFormat: "35mm TV Projection"
+        ApertureMode: 2
+        CameraAperture: 0.816,0.612
+        SqueezeRatio: 1
+        FocalLength: 21.3544940948486
+        Aperture: 40
+        FieldOfViewXProperty: 40
+        FieldOfViewYProperty: 40
+        OpticalCenterXProperty: 0
+        OpticalCenterYProperty: 0
+        ViewFrustumPlane: 2
+        BackgroundMode: 0
+        ForegroundTransparent: 1
+        BackgroundTreshold: 0.5
+        DisplayMode: 6
+        ViewFrustumPlaneDistance: 100
+        ViewFrustumPlaneDistanceMode: 0
+        ViewLookAt: 1
+        ViewFrustum: 0
+        ShowGrid: 1
+        ShowAzimut: 1
+        ShowName: 1
+        ShowInfoOnMoving: 1
+        ShowTimeCode: 0
+        DisplaySafeArea: 0
+        SafeAreaStyle: 1
+        DisplaySafeAreaOnRender: 0
+        ShowAudio: 0
+        BackGroundColor: 0,0,0
+        AudioColor: 0,1,0
+        UseFrameColor: 0
+        FrameColor: 0.3,0.3,0.3
+        CameraAndLens:  {
+            DepthOfField: 0,0,3.5,200
+            Antialiasing: 0,0,0.77777
+            OverSampling: 7,1,0
+            UseOverSamplingTime: 1
+        }
+    }
+    Camera: "Producer Left" {
+        Version: 194
+        MultiLayer: 0
+        MultiTake: 0
+        Hidden: "True"
+        Shading: W
+        Culling: "CullingOff"
+        Limits:  {
+            TAuto: 1
+            RAuto: 1
+            SAuto: 1
+        }
+        AnimatedProperty: "mTranslationProperty", "mRotationProperty", "mScalingProperty"
+        Animated: "Lcl Translation", "Lcl Rotation", "Lcl Scaling"
+        TypeFlags: "Camera"
+        Version: 220
+        Name: "Model::Producer Left"
+        Position: -4000,0,0
+        Up: 0,1,0
+        LookAt: 0,0,0
+        Roll: 0
+        TurnTable: 0
+        Type: 1
+        FormatName: "Custom"
+        AspectType: 0
+        AspectW: 320
+        AspectH: 200
+        PixelRatio: 1
+        NearPlane: 1
+        FarPlane: 30000
+        CameraLock: 0
+        ApertureFormat: "35mm TV Projection"
+        ApertureMode: 2
+        CameraAperture: 0.816,0.612
+        SqueezeRatio: 1
+        FocalLength: 21.3544940948486
+        Aperture: 40
+        FieldOfViewXProperty: 40
+        FieldOfViewYProperty: 40
+        OpticalCenterXProperty: 0
+        OpticalCenterYProperty: 0
+        ViewFrustumPlane: 2
+        BackgroundMode: 0
+        ForegroundTransparent: 1
+        BackgroundTreshold: 0.5
+        DisplayMode: 6
+        ViewFrustumPlaneDistance: 100
+        ViewFrustumPlaneDistanceMode: 0
+        ViewLookAt: 1
+        ViewFrustum: 0
+        ShowGrid: 1
+        ShowAzimut: 1
+        ShowName: 1
+        ShowInfoOnMoving: 1
+        ShowTimeCode: 0
+        DisplaySafeArea: 0
+        SafeAreaStyle: 1
+        DisplaySafeAreaOnRender: 0
+        ShowAudio: 0
+        BackGroundColor: 0,0,0
+        AudioColor: 0,1,0
+        UseFrameColor: 0
+        FrameColor: 0.3,0.3,0.3
+        CameraAndLens:  {
+            DepthOfField: 0,0,3.5,200
+            Antialiasing: 0,0,0.77777
+            OverSampling: 7,1,0
+            UseOverSamplingTime: 1
+        }
+    }
+    Camera: "Producer Back" {
+        Version: 194
+        MultiLayer: 0
+        MultiTake: 0
+        Hidden: "True"
+        Shading: W
+        Culling: "CullingOff"
+        Limits:  {
+            TAuto: 1
+            RAuto: 1
+            SAuto: 1
+        }
+        AnimatedProperty: "mTranslationProperty", "mRotationProperty", "mScalingProperty"
+        Animated: "Lcl Translation", "Lcl Rotation", "Lcl Scaling"
+        TypeFlags: "Camera"
+        Version: 220
+        Name: "Model::Producer Back"
+        Position: 0,0,-4000
+        Up: 0,1,0
+        LookAt: 0,0,0
+        Roll: 0
+        TurnTable: 0
+        Type: 1
+        FormatName: "Custom"
+        AspectType: 0
+        AspectW: 320
+        AspectH: 200
+        PixelRatio: 1
+        NearPlane: 1
+        FarPlane: 30000
+        CameraLock: 0
+        ApertureFormat: "35mm TV Projection"
+        ApertureMode: 2
+        CameraAperture: 0.816,0.612
+        SqueezeRatio: 1
+        FocalLength: 21.3544940948486
+        Aperture: 40
+        FieldOfViewXProperty: 40
+        FieldOfViewYProperty: 40
+        OpticalCenterXProperty: 0
+        OpticalCenterYProperty: 0
+        ViewFrustumPlane: 2
+        BackgroundMode: 0
+        ForegroundTransparent: 1
+        BackgroundTreshold: 0.5
+        DisplayMode: 6
+        ViewFrustumPlaneDistance: 100
+        ViewFrustumPlaneDistanceMode: 0
+        ViewLookAt: 1
+        ViewFrustum: 0
+        ShowGrid: 1
+        ShowAzimut: 1
+        ShowName: 1
+        ShowInfoOnMoving: 1
+        ShowTimeCode: 0
+        DisplaySafeArea: 0
+        SafeAreaStyle: 1
+        DisplaySafeAreaOnRender: 0
+        ShowAudio: 0
+        BackGroundColor: 0,0,0
+        AudioColor: 0,1,0
+        UseFrameColor: 0
+        FrameColor: 0.3,0.3,0.3
+        CameraAndLens:  {
+            DepthOfField: 0,0,3.5,200
+            Antialiasing: 0,0,0.77777
+            OverSampling: 7,1,0
+            UseOverSamplingTime: 1
+        }
+    }
+    Camera: "Producer Bottom" {
+        Version: 194
+        MultiLayer: 0
+        MultiTake: 0
+        Hidden: "True"
+        Shading: W
+        Culling: "CullingOff"
+        Limits:  {
+            TAuto: 1
+            RAuto: 1
+            SAuto: 1
+        }
+        AnimatedProperty: "mTranslationProperty", "mRotationProperty", "mScalingProperty"
+        Animated: "Lcl Translation", "Lcl Rotation", "Lcl Scaling"
+        TypeFlags: "Camera"
+        Version: 220
+        Name: "Model::Producer Bottom"
+        Position: 0,-4000,0
+        Up: 0,0,-1
+        LookAt: 0,0,0
+        Roll: 0
+        TurnTable: 0
+        Type: 1
+        FormatName: "Custom"
+        AspectType: 0
+        AspectW: 320
+        AspectH: 200
+        PixelRatio: 1
+        NearPlane: 1
+        FarPlane: 30000
+        CameraLock: 0
+        ApertureFormat: "35mm TV Projection"
+        ApertureMode: 2
+        CameraAperture: 0.816,0.612
+        SqueezeRatio: 1
+        FocalLength: 21.3544940948486
+        Aperture: 40
+        FieldOfViewXProperty: 40
+        FieldOfViewYProperty: 40
+        OpticalCenterXProperty: 0
+        OpticalCenterYProperty: 0
+        ViewFrustumPlane: 2
+        BackgroundMode: 0
+        ForegroundTransparent: 1
+        BackgroundTreshold: 0.5
+        DisplayMode: 6
+        ViewFrustumPlaneDistance: 100
+        ViewFrustumPlaneDistanceMode: 0
+        ViewLookAt: 1
+        ViewFrustum: 0
+        ShowGrid: 1
+        ShowAzimut: 1
+        ShowName: 1
+        ShowInfoOnMoving: 1
+        ShowTimeCode: 0
+        DisplaySafeArea: 0
+        SafeAreaStyle: 1
+        DisplaySafeAreaOnRender: 0
+        ShowAudio: 0
+        BackGroundColor: 0,0,0
+        AudioColor: 0,1,0
+        UseFrameColor: 0
+        FrameColor: 0.3,0.3,0.3
+        CameraAndLens:  {
+            DepthOfField: 0,0,3.5,200
+            Antialiasing: 0,0,0.77777
+            OverSampling: 7,1,0
+            UseOverSamplingTime: 1
+        }
+    }
+    TimeMode: 3
+    FrameRate: "30"
+    TimeFormat: 1
+    SnapOnFrames: 0
+    ReferenceTimeIndex: -1
+}
