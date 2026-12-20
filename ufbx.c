@@ -16436,7 +16436,7 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_mesh(ufbxi_context *
 	}
 
 	const char *texture_mode = "";
-	ufbxi_ignore(ufbxi_find_val1_strcmp(node, "TextureMode", "C", &texture_mode));
+	ufbxi_ignore(ufbxi_find_val1_strcmp(node, "TextureMode", "C", (void*)&texture_mode));
 
 	// Material indices
 	{
