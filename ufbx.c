@@ -9989,7 +9989,7 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_ascii_skip_array(ufbxi_context *
 	// We can skip until the last comma before the first `Name:`, end of block, string or comment
 	const char *stop_chars = ":}\";";
 	ufbxi_nounroll for (const char *stop = stop_chars; *stop; stop++) {
-		const char *end = memchr(src, *stop, skip_end);
+		const char *end = (const char*)memchr(src, *stop, skip_end);
 		if (end) {
 			skip_end = ufbxi_min_sz(skip_end, ufbxi_to_size(end - src));
 		}
