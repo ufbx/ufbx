@@ -9916,7 +9916,7 @@ ufbxi_nodiscard static int ufbxi_ascii_accept(ufbxi_context *uc, char type)
 	}
 }
 
-ufbxi_nodiscard static ufbxi_noinline int ufbxi_ascii_read_int_array(ufbxi_context *uc, char type, size_t *p_num_read)
+ufbxi_nodiscard static ufbxi_noinline int ufbxi_ascii_parse_int_array(ufbxi_context *uc, char type, size_t *p_num_read)
 {
 	ufbxi_ascii *ua = &uc->ascii;
 	if (ua->parse_as_f32) return 1;
@@ -9969,6 +9969,43 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_ascii_read_int_array(ufbxi_conte
 	}
 
 	*p_num_read = uc->tmp_stack.num_items - initial_items;
+	return 1;
+}
+
+ufbxi_nodiscard static ufbxi_noinline int ufbxi_ascii_skip_array(ufbxi_context *uc)
+{
+	ufbxi_ascii *ua = &uc->ascii;
+
+	// Only start skipping if the next token is a number. We have already parsed the next token,
+	// and on empty arrays we could start skipping over the _next_ one.
+	if (!(ua->token.type == UFBXI_ASCII_INT || ua->token.type == UFBXI_ASCII_FLOAT)) {
+		return 1;
+	}
+
+	// Skip in 4KiB chunks to keep the data in L1 between `memchr()` passes
+	const char *src = ua->src;
+	size_t skip_end = ufbxi_min_sz(ufbxi_to_size(ua->src_yield - src), 4096);
+
+	// We can skip until the last comma before the first `Name:`, end of block, string or comment
+	const char *stop_chars = ":}\";";
+	ufbxi_nounroll for (const char *stop = stop_chars; *stop; stop++) {
+		const char *end = (const char*)memchr(src, *stop, skip_end);
+		if (end) {
+			skip_end = ufbxi_min_sz(skip_end, ufbxi_to_size(end - src));
+		}
+	}
+
+	const char *end = src + skip_end;
+	while (end != src && end[-1] != ',') {
+		end -= 1;
+	}
+
+	// Resume conventional parsing if we moved `src`.
+	if (end != ua->src) {
+		ua->src = end;
+		ufbxi_check(ufbxi_ascii_next_token(uc, &ua->token));
+	}
+
 	return 1;
 }
 
@@ -10166,7 +10203,7 @@ ufbxi_noinline static bool ufbxi_ascii_array_task_fn(ufbxi_task *task)
 	return true;
 }
 
-ufbxi_nodiscard static ufbxi_noinline int ufbxi_ascii_read_float_array(ufbxi_context *uc, char type, size_t *p_num_read)
+ufbxi_nodiscard static ufbxi_noinline int ufbxi_ascii_parse_float_array(ufbxi_context *uc, char type, size_t *p_num_read)
 {
 	ufbxi_ascii *ua = &uc->ascii;
 	if (ua->parse_as_f32) return 1;
@@ -10400,9 +10437,11 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_ascii_parse_node(ufbxi_context *
 		if (arr_type) {
 			size_t num_read = 0;
 			if (arr_type == 'f' || arr_type == 'd') {
-				ufbxi_check(ufbxi_ascii_read_float_array(uc, (char)arr_type, &num_read));
+				ufbxi_check(ufbxi_ascii_parse_float_array(uc, (char)arr_type, &num_read));
 			} else if (arr_type == 'i' || arr_type == 'l') {
-				ufbxi_check(ufbxi_ascii_read_int_array(uc, (char)arr_type, &num_read));
+				ufbxi_check(ufbxi_ascii_parse_int_array(uc, (char)arr_type, &num_read));
+			} else if (arr_type == '-') {
+				ufbxi_check(ufbxi_ascii_skip_array(uc));
 			}
 			ufbxi_check(UINT32_MAX - num_values > num_read);
 			num_values += (uint32_t)num_read;

@@ -95,6 +95,13 @@ static ufbx_load_opts ufbxt_strict_opts()
 	opts.strict = true;
 	return opts;
 }
+static ufbx_load_opts ufbxt_ignore_geometry_retain_dom_opts()
+{
+	ufbx_load_opts opts = { 0 };
+	opts.retain_dom = true;
+	opts.ignore_geometry = true;
+	return opts;
+}
 #endif
 
 UFBXT_FILE_TEST_OPTS_ALT_FLAGS(maya_cube_dom, maya_cube, ufbxt_retain_dom_opts, UFBXT_FILE_TEST_FLAG_FUZZ_ALWAYS|UFBXT_FILE_TEST_FLAG_FUZZ_OPTS)
@@ -2478,5 +2485,26 @@ UFBXT_FILE_TEST_OPTS_ALT_FLAGS(synthetic_full_bad_unicode_remove, synthetic_full
 
 	ufbxt_assert(prop->value_blob.size == 6);
 	ufbxt_assert(!memcmp(prop->value_blob.data, "\xfc\x80\x80\x80\x80\x80", 6));
+}
+#endif
+
+UFBXT_FILE_TEST(synthetic_array_parse)
+#if UFBXT_IMPL
+{
+}
+#endif
+
+UFBXT_FILE_TEST_OPTS_ALT(synthetic_array_parse_ignore, synthetic_array_parse, ufbxt_ignore_geometry_retain_dom_opts)
+#if UFBXT_IMPL
+{
+	ufbx_node *node = ufbx_find_node(scene, "pCube1");
+	ufbxt_assert(node);
+
+	ufbx_dom_node *dom_node = node->element.dom_node;
+	ufbxt_assert(dom_node);
+
+	// Make sure `Vertices` does not get swallowed by the preceding array
+	ufbx_dom_node *vertices = ufbx_dom_find(dom_node, "Vertices");
+	ufbxt_assert(vertices);
 }
 #endif
