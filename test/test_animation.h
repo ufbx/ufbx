@@ -3899,3 +3899,70 @@ UFBXT_FILE_TEST_ALT(bake_constant_rotation, maya_anim_interpolation)
 	ufbx_free_baked_anim(bake);
 }
 #endif
+
+UFBXT_FILE_TEST(synthetic_anim_next_element)
+#if UFBXT_IMPL
+{
+	// `First` has animated translation in the stack "Move" but only rotation in "Turn",
+	// where the following element `Second` has only translation.
+	ufbx_node *first = ufbx_find_node(scene, "First");
+	ufbx_node *second = ufbx_find_node(scene, "Second");
+	ufbxt_assert(first && second);
+
+	const ufbx_vec3 first_pos = { 1.0f, 2.0f, 3.0f };
+	const ufbx_vec3 first_pos_move = { 6.0f, 7.0f, 8.0f };
+	const ufbx_vec3 first_rot_turn = { 0.0f, 45.0f, 0.0f };
+	const ufbx_vec3 second_pos = { 4.0f, 5.0f, 6.0f };
+	const ufbx_vec3 second_pos_turn = { 22.0f, 27.5f, 33.0f };
+
+	ufbx_anim_stack *move = ufbx_find_anim_stack(scene, "Move");
+	ufbx_anim_stack *turn = ufbx_find_anim_stack(scene, "Turn");
+	ufbxt_assert(move && turn);
+
+	{
+		ufbx_transform first_transform = ufbx_evaluate_transform(move->anim, first, 0.5);
+		ufbx_transform second_transform = ufbx_evaluate_transform(move->anim, second, 0.5);
+		ufbxt_assert_close_vec3(err, first_transform.translation, first_pos_move);
+		ufbxt_assert_close_vec3(err, second_transform.translation, second_pos);
+	}
+
+	{
+		ufbx_prop prop = ufbx_evaluate_prop(turn->anim, &first->element, UFBX_Lcl_Translation, 0.5);
+		ufbxt_assert_close_vec3(err, prop.value_vec3, first_pos);
+
+		ufbx_transform first_transform = ufbx_evaluate_transform(turn->anim, first, 0.5);
+		ufbx_transform second_transform = ufbx_evaluate_transform(turn->anim, second, 0.5);
+		ufbxt_assert_close_vec3(err, first_transform.translation, first_pos);
+		ufbxt_assert_close_vec3(err, ufbx_quat_to_euler(first_transform.rotation, UFBX_ROTATION_ORDER_XYZ), first_rot_turn);
+		ufbxt_assert_close_vec3(err, second_transform.translation, second_pos_turn);
+	}
+
+	{
+		ufbx_error error;
+		ufbx_scene *state = ufbx_evaluate_scene(scene, turn->anim, 0.5, NULL, &error);
+		if (!state) ufbxt_log_error(&error);
+		ufbxt_assert(state);
+
+		ufbxt_assert_close_vec3(err, state->nodes.data[first->typed_id]->local_transform.translation, first_pos);
+		ufbxt_assert_close_vec3(err, state->nodes.data[second->typed_id]->local_transform.translation, second_pos_turn);
+
+		ufbx_free_scene(state);
+	}
+
+	{
+		ufbx_error error;
+		ufbx_baked_anim *bake = ufbxt_bake_anim(scene, turn->anim, NULL, &error);
+		if (!bake) ufbxt_log_error(&error);
+		ufbxt_assert(bake);
+
+		ufbx_baked_node *node = ufbx_find_baked_node(bake, first);
+		ufbxt_assert(node);
+		ufbxt_assert(node->constant_translation);
+		for (size_t i = 0; i < node->translation_keys.count; i++) {
+			ufbxt_assert_close_vec3(err, node->translation_keys.data[i].value, first_pos);
+		}
+
+		ufbx_free_baked_anim(bake);
+	}
+}
+#endif
