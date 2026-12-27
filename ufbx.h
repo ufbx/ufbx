@@ -3942,7 +3942,8 @@ struct ufbx_scene {
 	// Node instances in the scene
 	ufbx_node *root_node;
 
-	// Default animation descriptor
+	// Default animation descriptor. Uses the current take if it matches a stack,
+	// otherwise the first animation stack if available.
 	ufbx_anim *anim;
 
 	union {

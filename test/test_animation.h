@@ -1702,9 +1702,36 @@ UFBXT_FILE_TEST_ALT(anim_override_duplicate, blender_293_instancing)
 }
 #endif
 
+UFBXT_TEST(current_take)
+#if UFBXT_IMPL
+{
+	const char data[] =
+		"; FBX 7.4.0 project file\n"
+		"Objects: {\n"
+		"    AnimationStack: 1, \"AnimStack::Idle\", \"\" { }\n"
+		"    AnimationStack: 2, \"AnimStack::Walk\", \"\" { }\n"
+		"}\n"
+		"Takes: { Current: \"Walk\" }\n";
+
+	ufbx_scene *scene = ufbx_load_memory(data, sizeof(data) - 1, NULL, NULL);
+	ufbxt_assert(scene);
+	ufbxt_assert(scene->anim_stacks.count == 2);
+	ufbxt_assert(scene->anim == scene->anim_stacks.data[1]->anim);
+
+	ufbx_scene *state = ufbx_evaluate_scene(scene, NULL, 0.0, NULL, NULL);
+	ufbxt_assert(state);
+	ufbxt_assert(state->anim == state->anim_stacks.data[1]->anim);
+	ufbx_free_scene(state);
+	ufbx_free_scene(scene);
+}
+#endif
+
 UFBXT_FILE_TEST(synthetic_anim_stack_no_props)
 #if UFBXT_IMPL
 {
+	// The current take "Take 001" does not match any of the stacks.
+	ufbxt_assert(scene->anim == scene->anim_stacks.data[0]->anim);
+
 	{
 		ufbx_anim_stack *stack = ufbx_find_anim_stack(scene, "X");
 		ufbxt_assert(stack);

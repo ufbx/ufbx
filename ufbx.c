@@ -5339,6 +5339,7 @@ static const char ufbxi_CoordAxisSign[] = "CoordAxisSign";
 static const char ufbxi_CoordAxis[] = "CoordAxis";
 static const char ufbxi_Count[] = "Count";
 static const char ufbxi_Creator[] = "Creator";
+static const char ufbxi_Current[] = "Current";
 static const char ufbxi_CurrentTextureBlendMode[] = "CurrentTextureBlendMode";
 static const char ufbxi_CurrentTimeMarker[] = "CurrentTimeMarker";
 static const char ufbxi_CustomFrameRate[] = "CustomFrameRate";
@@ -5643,6 +5644,7 @@ static const ufbx_string ufbxi_strings[] = {
 	{ ufbxi_CoordAxisSign, 13 },
 	{ ufbxi_Count, 5 },
 	{ ufbxi_Creator, 7 },
+	{ ufbxi_Current, 7 },
 	{ ufbxi_CurrentTextureBlendMode, 23 },
 	{ ufbxi_CurrentTimeMarker, 17 },
 	{ ufbxi_CustomFrameRate, 15 },
@@ -6604,6 +6606,7 @@ typedef struct {
 	uint32_t *tmp_mesh_consecutive_indices;
 
 	uint64_t root_id;
+	ufbx_string current_take;
 	uint32_t num_elements;
 
 	ufbxi_node legacy_node;
@@ -15915,6 +15918,8 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_takes(ufbxi_context *uc)
 
 		if (node->name == ufbxi_Take) {
 			ufbxi_check(ufbxi_read_take(uc, node));
+		} else if (node->name == ufbxi_Current) {
+			ufbxi_ignore(ufbxi_get_val1(node, "S", &uc->current_take));
 		}
 	}
 
@@ -22867,8 +22872,15 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_finalize_scene(ufbxi_context *uc
 
 	ufbxi_check(ufbxi_fetch_file_textures(uc));
 
-	// NOTE: This will be patched over in `ufbxi_update_scene()` if there are `anim_layers`
-	if (uc->scene.anim_layers.count == 0) {
+	// The current take may be empty or refer to a stack that wasn't exported.
+	if (uc->scene.anim_stacks.count > 0) {
+		ufbx_anim_stack *stack = NULL;
+		if (uc->current_take.length > 0) {
+			stack = ufbx_find_anim_stack_len(&uc->scene, uc->current_take.data, uc->current_take.length);
+		}
+		if (!stack) stack = uc->scene.anim_stacks.data[0];
+		uc->scene.anim = stack->anim;
+	} else if (uc->scene.anim_layers.count == 0) {
 		ufbxi_check(ufbxi_push_anim(uc, &uc->scene.anim, NULL, 0));
 	}
 
@@ -23757,13 +23769,6 @@ ufbxi_noinline static void ufbxi_update_constraint(ufbx_constraint *constraint)
 	}
 }
 
-ufbxi_noinline static void ufbxi_update_anim(ufbx_scene *scene)
-{
-	if (scene->anim_stacks.count > 0) {
-		scene->anim = scene->anim_stacks.data[0]->anim;
-	}
-}
-
 static ufbxi_forceinline void ufbxi_mirror_matrix_dst(ufbx_matrix *m, ufbx_mirror_axis axis)
 {
 	if (axis == 0) return;
@@ -24132,8 +24137,6 @@ ufbxi_noinline static void ufbxi_update_scene(ufbx_scene *scene, bool initial, c
 	ufbxi_for_ptr_list(ufbx_constraint, p_constraint, scene->constraints) {
 		ufbxi_update_constraint(*p_constraint);
 	}
-
-	ufbxi_update_anim(scene);
 }
 
 static ufbxi_noinline void ufbxi_update_scene_metadata(ufbx_metadata *metadata)
@@ -26606,7 +26609,12 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_evaluate_imp(ufbxi_eval_context 
 		ufbx_anim_stack *stack = *p_stack;
 
 		ufbxi_check_err(&ec->error, ufbxi_translate_element_list(ec, &stack->layers));
-		ufbxi_check_err(&ec->error, ufbxi_translate_anim(ec, &stack->anim));
+		// The default stack shares the scene's already translated descriptor.
+		if (stack->anim == ec->src_scene.anim) {
+			stack->anim = ec->scene.anim;
+		} else {
+			ufbxi_check_err(&ec->error, ufbxi_translate_anim(ec, &stack->anim));
+		}
 	}
 
 	ufbxi_for_ptr_list(ufbx_anim_layer, p_layer, ec->scene.anim_layers) {
