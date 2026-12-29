@@ -3899,3 +3899,18 @@ UFBXT_FILE_TEST_ALT(bake_constant_rotation, maya_anim_interpolation)
 	ufbx_free_baked_anim(bake);
 }
 #endif
+
+UFBXT_FILE_TEST(blender_511_partial_anim)
+#if UFBXT_IMPL
+{
+	{
+		ufbx_node *node = ufbx_find_node(scene, "Bone_L");
+		ufbxt_assert(node);
+
+		ufbx_transform transform = ufbx_evaluate_transform(scene->anim, node, 1.0);
+		ufbxt_assert_close_vec3(err, transform.translation, node->local_transform.translation);
+	}
+
+	ufbxt_check_frame(scene, err, true, "blender_511_partial_anim_18", NULL, 17.0/24.0);
+}
+#endif
