@@ -22909,11 +22909,16 @@ static ufbxi_forceinline void ufbxi_sub_translate(ufbx_transform *t, ufbx_vec3 v
 	t->translation.z -= v.z;
 }
 
-static ufbxi_forceinline void ufbxi_mul_scale(ufbx_transform *t, ufbx_vec3 v)
+static ufbxi_forceinline void ufbxi_scale_translation(ufbx_transform *t, ufbx_vec3 v)
 {
 	t->translation.x *= v.x;
 	t->translation.y *= v.y;
 	t->translation.z *= v.z;
+}
+
+static ufbxi_forceinline void ufbxi_mul_scale(ufbx_transform *t, ufbx_vec3 v)
+{
+	ufbxi_scale_translation(t, v);
 	t->scale.x *= v.x;
 	t->scale.y *= v.y;
 	t->scale.z *= v.z;
@@ -23103,7 +23108,8 @@ ufbxi_noinline static ufbx_vec3 ufbxi_get_scale(const ufbx_props *props, const u
 	return t.scale;
 }
 
-ufbxi_noinline static ufbx_transform ufbxi_get_transform(const ufbx_props *props, ufbx_rotation_order order, const ufbx_node *node, const ufbx_vec3 *translation_scale)
+ufbxi_noinline static ufbx_transform ufbxi_get_transform(const ufbx_props *props, ufbx_rotation_order order, const ufbx_node *node,
+	const ufbx_vec3 *translation_scale, const ufbx_vec3 *animated_helper_scale)
 {
 	ufbx_vec3 scale_pivot = ufbxi_find_vec3(props, ufbxi_ScalingPivot, 0.0f, 0.0f, 0.0f);
 	ufbx_vec3 rot_pivot = ufbxi_find_vec3(props, ufbxi_RotationPivot, 0.0f, 0.0f, 0.0f);
@@ -23122,12 +23128,6 @@ ufbxi_noinline static ufbx_transform ufbxi_get_transform(const ufbx_props *props
 	// WorldTransform = ParentWorldTransform * T * Roff * Rp * Rpre * R * Rpost * Rp-1 * Soff * Sp * S * Sp-1
 	// NOTE: Rpost is inverted (!) after converting from PostRotation Euler angles
 
-	if (translation_scale) {
-		translation.x *= translation_scale->x;
-		translation.y *= translation_scale->y;
-		translation.z *= translation_scale->z;
-	}
-
 	if (node->has_adjust_transform) {
 		ufbxi_mul_rotate_quat(&t, node->adjust_post_rotation);
 		ufbxi_mul_scale_real(&t, node->adjust_post_scale);
@@ -23135,6 +23135,12 @@ ufbxi_noinline static ufbx_transform ufbxi_get_transform(const ufbx_props *props
 
 	ufbxi_sub_translate(&t, scale_pivot);
 	ufbxi_mul_scale(&t, scaling);
+	if (node->scale_helper && !ufbxi_is_vec3_zero(scale_pivot)) {
+		// The helper owns the scale, but the pivot translation belongs to this node.
+		ufbx_vec3 scale = animated_helper_scale ? *animated_helper_scale
+			: ufbxi_find_vec3(&node->scale_helper->props, ufbxi_Lcl_Scaling, 1.0f, 1.0f, 1.0f);
+		ufbxi_scale_translation(&t, scale);
+	}
 	ufbxi_add_translate(&t, scale_pivot);
 
 	ufbxi_add_translate(&t, scale_offset);
@@ -23165,6 +23171,11 @@ ufbxi_noinline static ufbx_transform ufbxi_get_transform(const ufbx_props *props
 	if (node->adjust_mirror_axis) {
 		ufbxi_mirror_translation(&t.translation, node->adjust_mirror_axis);
 		ufbxi_mirror_rotation(&t.rotation, node->adjust_mirror_axis);
+	}
+
+	// Parent scale applies to the entire local translation, including pivots and offsets.
+	if (translation_scale) {
+		ufbxi_scale_translation(&t, *translation_scale);
 	}
 
 	// Make sure the fast paths are identical to this function.
@@ -23236,7 +23247,7 @@ ufbxi_noinline static void ufbxi_update_node(ufbx_node *node, const ufbx_transfo
 		if (node->parent && node->parent->scale_helper) {
 			transform_scale = &node->parent->scale_helper->local_transform.scale;
 		}
-		node->local_transform = ufbxi_get_transform(&node->props, node->rotation_order, node, transform_scale);
+		node->local_transform = ufbxi_get_transform(&node->props, node->rotation_order, node, transform_scale, NULL);
 		if (node->is_scale_helper && node->parent && node->parent->inherit_scale_node) {
 			ufbx_node *scale_parent = node->parent->inherit_scale_node;
 			if (scale_parent->scale_helper) {
@@ -27506,6 +27517,20 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_push_resampled_times(ufbxi_bake_
 	return 1;
 }
 
+static bool ufbxi_has_scaling_pivot(const ufbx_anim *anim, const ufbx_node *node)
+{
+	if (anim->prop_overrides.count > 0) {
+		ufbx_prop_override_list overrides = ufbxi_find_element_prop_overrides(&anim->prop_overrides, node->element_id);
+		ufbxi_for_list(ufbx_prop_override, over, overrides) {
+			if (over->prop_name.data == ufbxi_ScalingPivot) {
+				return over->value.x != 0.0f || over->value.y != 0.0f || over->value.z != 0.0f;
+			}
+		}
+	}
+	const ufbx_prop *pivot = ufbxi_find_prop(&node->props, ufbxi_ScalingPivot);
+	return pivot && (!ufbxi_is_vec3_zero(pivot->value_vec3) || (pivot->flags & UFBX_PROP_FLAG_ANIMATED) != 0);
+}
+
 ufbxi_nodiscard static ufbxi_noinline int ufbxi_bake_node_imp(ufbxi_bake_context *bc, uint32_t element_id, ufbxi_bake_prop *props, size_t count)
 {
 	ufbx_assert(bc->baked_nodes && bc->nodes_to_bake);
@@ -27556,6 +27581,19 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_bake_node_imp(ufbxi_bake_context
 			ufbxi_check_err(&bc->error, ufbxi_push_resampled_times(bc, &scale_helper_t->scale_keys));
 		} else {
 			constant_scale_t = node->parent->scale_helper->inherit_scale;
+		}
+	}
+
+	// Scaling about a pivot affects translation even when the scale curve
+	// has been moved to a helper. Use the local curve before inherited scale.
+	if (node->scale_helper && ufbxi_has_scaling_pivot(bc->anim, node)) {
+		// An override can add the pivot even when the source node had none.
+		complex_translation = true;
+		ufbxi_for_ptr_list(ufbx_anim_layer, p_layer, bc->anim->layers) {
+			ufbx_anim_prop *prop = ufbx_find_anim_prop(*p_layer, &node->scale_helper->element, ufbxi_Lcl_Scaling);
+			if (prop) {
+				ufbxi_check_err(&bc->error, ufbxi_bake_times(bc, prop->anim_value, true, 0));
+			}
 		}
 	}
 
@@ -27744,6 +27782,12 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_bake_node_imp(ufbxi_bake_context
 	// potentially their scale helpers if they are not a part of the animation.
 	if (node->is_scale_helper) {
 		ufbx_assert(node->parent);
+		// The scale curve may be the only source of animation for the pivot.
+		ufbx_node *parent = node->parent;
+		if (!bc->nodes_to_bake[parent->typed_id] && ufbxi_has_scaling_pivot(bc->anim, parent)) {
+			bc->nodes_to_bake[parent->typed_id] = true;
+			ufbxi_check_err(&bc->error, ufbxi_push_copy(&bc->tmp_bake_stack, uint32_t, 1, &parent->element_id));
+		}
 		ufbxi_for_ptr_list(ufbx_node, p_child, node->parent->children) {
 			ufbx_node *child = *p_child;
 			if (child == node) continue;
@@ -31356,6 +31400,14 @@ static const char *const ufbxi_transform_props_rotation_scale[] = {
 	ufbxi_RotationOrder,
 };
 
+static ufbx_vec3 ufbxi_evaluate_helper_scale(const ufbx_anim *anim, const ufbx_node *helper, double time, uint32_t flags)
+{
+	ufbx_prop buf[ufbxi_arraycount(ufbxi_transform_props_scale)]; // ufbxi_uninit
+	ufbx_props props = ufbxi_evaluate_selected_props(anim, &helper->element, time, buf,
+		ufbxi_transform_props_scale, ufbxi_arraycount(ufbxi_transform_props_scale), flags);
+	return ufbxi_find_vec3(&props, ufbxi_Lcl_Scaling, 1.0f, 1.0f, 1.0f);
+}
+
 ufbx_abi ufbxi_noinline ufbx_transform ufbx_evaluate_transform_flags(const ufbx_anim *anim, const ufbx_node *node, double time, uint32_t flags)
 {
 	ufbx_assert(anim);
@@ -31384,8 +31436,13 @@ ufbx_abi ufbxi_noinline ufbx_transform ufbx_evaluate_transform_flags(const ufbx_
 		return ufbx_identity_transform;
 	}
 
+	uint32_t eval_flags = 0;
+	if (flags & UFBX_TRANSFORM_FLAG_NO_EXTRAPOLATION) {
+		eval_flags |= UFBX_EVALUATE_FLAG_NO_EXTRAPOLATION;
+	}
+
 	const ufbx_vec3 *translation_scale = NULL;
-	ufbx_prop helper_scale; // ufbxi_uninit
+	ufbx_vec3 helper_scale; // ufbxi_uninit
 	ufbx_vec3 scale_factor = ufbxi_one_vec3;
 	bool use_scale_factor = false;
 
@@ -31400,31 +31457,21 @@ ufbx_abi ufbxi_noinline ufbx_transform ufbx_evaluate_transform_flags(const ufbx_
 			}
 
 			while (p && p->scale_helper) {
-				ufbx_prop scale = ufbx_evaluate_prop(anim, &p->scale_helper->element, ufbxi_Lcl_Scaling, time);
-				scale_factor.x *= scale.value_vec3.x;
-				scale_factor.y *= scale.value_vec3.y;
-				scale_factor.z *= scale.value_vec3.z;
+				ufbx_vec3 scale = ufbxi_evaluate_helper_scale(anim, p->scale_helper, time, eval_flags);
+				scale_factor.x *= scale.x;
+				scale_factor.y *= scale.y;
+				scale_factor.z *= scale.z;
 				p = p->inherit_scale_node;
 			}
 		}
 
 		if (parent->scale_helper && (flags & UFBX_TRANSFORM_FLAG_IGNORE_SCALE_HELPER) == 0) {
-			helper_scale = ufbx_evaluate_prop(anim, &parent->scale_helper->element, ufbxi_Lcl_Scaling, time);
-			if (helper_scale.flags & UFBX_PROP_FLAG_NOT_FOUND) {
-				helper_scale.value_vec3.x = 1.0f;
-				helper_scale.value_vec3.y = 1.0f;
-				helper_scale.value_vec3.z = 1.0f;
-			}
-			helper_scale.value_vec3.x *= scale_factor.x;
-			helper_scale.value_vec3.y *= scale_factor.y;
-			helper_scale.value_vec3.z *= scale_factor.z;
-			translation_scale = &helper_scale.value_vec3;
+			helper_scale = ufbxi_evaluate_helper_scale(anim, parent->scale_helper, time, eval_flags);
+			helper_scale.x *= scale_factor.x;
+			helper_scale.y *= scale_factor.y;
+			helper_scale.z *= scale_factor.z;
+			translation_scale = &helper_scale;
 		}
-	}
-
-	uint32_t eval_flags = 0;
-	if (flags & UFBX_TRANSFORM_FLAG_NO_EXTRAPOLATION) {
-		eval_flags |= UFBX_EVALUATE_FLAG_NO_EXTRAPOLATION;
 	}
 
 	ufbx_prop buf[ufbxi_arraycount(ufbxi_transform_props_all)]; // ufbxi_uninit
@@ -31433,7 +31480,14 @@ ufbx_abi ufbxi_noinline ufbx_transform ufbx_evaluate_transform_flags(const ufbx_
 
 	ufbx_transform transform; // ufbxi_uninit
 	if ((components & UFBX_TRANSFORM_FLAG_INCLUDE_TRANSLATION) != 0) {
-		transform = ufbxi_get_transform(&props, order, node, translation_scale);
+		// An animated or overridden pivot may differ from the one in the source scene.
+		const ufbx_prop *pivot = node->scale_helper ? ufbxi_find_prop(&props, ufbxi_ScalingPivot) : NULL;
+		bool has_pivot = pivot && !ufbxi_is_vec3_zero(pivot->value_vec3);
+		ufbx_vec3 pivot_scale; // ufbxi_uninit
+		if (has_pivot) {
+			pivot_scale = ufbxi_evaluate_helper_scale(anim, node->scale_helper, time, eval_flags);
+		}
+		transform = ufbxi_get_transform(&props, order, node, translation_scale, has_pivot ? &pivot_scale : NULL);
 	} else {
 		transform.translation = ufbx_zero_vec3;
 		if ((components & UFBX_TRANSFORM_FLAG_INCLUDE_ROTATION) != 0) {

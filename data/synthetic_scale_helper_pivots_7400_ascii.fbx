@@ -1,0 +1,69 @@
+; FBX 7.4.0 project file
+FBXHeaderExtension: {
+    FBXVersion: 7400
+}
+Objects: {
+    Model: 10, "Model::Rig", "Null" {
+        Properties70: {
+            P: "Lcl Translation", "Lcl Translation", "", "A", 1,2,-1
+            P: "Lcl Scaling", "Lcl Scaling", "", "A", 2,3,4
+            P: "ScalingPivot", "Vector3D", "", "A", 4,-1,2
+        }
+    }
+    Model: 20, "Model::Tip", "Null" {
+        Properties70: {
+            P: "InheritType", "enum", "", "", 2
+            P: "Lcl Translation", "Lcl Translation", "", "A", 2,-1,1
+            P: "Lcl Rotation", "Lcl Rotation", "", "A", 0,0,90
+            P: "Lcl Scaling", "Lcl Scaling", "", "A", 3,2,1
+            P: "ScalingPivot", "Vector3D", "", "A", 2,1,0
+            P: "ScalingOffset", "Vector3D", "", "A", 1,4,1
+            P: "RotationPivot", "Vector3D", "", "A", 1,2,0
+            P: "RotationOffset", "Vector3D", "", "A", 3,2,1
+        }
+    }
+    Model: 70, "Model::Socket", "Null" {
+        Properties70: {
+            P: "InheritType", "enum", "", "", 0
+            P: "Lcl Scaling", "Lcl Scaling", "", "A", 2,1,1
+        }
+    }
+    AnimationStack: 30, "AnimStack::Move", "" { }
+    AnimationLayer: 31, "AnimLayer::Base", "" { }
+    AnimationCurveNode: 32, "AnimCurveNode::S", "" {
+        Properties70: {
+            P: "d|X", "Number", "", "A", 2
+            P: "d|Y", "Number", "", "A", 3
+            P: "d|Z", "Number", "", "A", 4
+        }
+    }
+    AnimationCurve: 33, "AnimCurve::", "" {
+        Default: 2
+        KeyVer: 4008
+        KeyTime: *2 { a: 0,46186158000 }
+        KeyValueFloat: *2 { a: 2,4 }
+        KeyAttrFlags: *1 { a: 4 }
+        KeyAttrDataFloat: *4 { a: 0,0,0,0 }
+        KeyAttrRefCount: *1 { a: 2 }
+    }
+    AnimationCurveNode: 71, "AnimCurveNode::R", "" { }
+    AnimationCurve: 72, "AnimCurve::", "" {
+        KeyTime: *3 { a: 5773269750,17319809250,69279237000 }
+        KeyValueFloat: *3 { a: 0,90,180 }
+        KeyAttrFlags: *1 { a: 4 }
+        KeyAttrDataFloat: *4 { a: 0,0,0,0 }
+        KeyAttrRefCount: *1 { a: 3 }
+    }
+}
+Connections: {
+    C: "OO",10,0
+    C: "OO",20,10
+    C: "OO",31,30
+    C: "OO",32,31
+    C: "OP",32,10,"Lcl Scaling"
+    C: "OP",33,32,"d|X"
+    C: "OO",70,10
+    C: "OO",71,31
+    C: "OP",71,70,"Lcl Rotation"
+    C: "OP",72,71,"d|Z"
+}

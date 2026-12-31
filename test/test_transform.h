@@ -987,6 +987,80 @@ static ufbx_load_opts ufbxt_scale_compensate_opts()
 }
 #endif
 
+UFBXT_FILE_TEST_OPTS(synthetic_scale_helper_pivots, ufbxt_scale_helper_opts)
+#if UFBXT_IMPL
+{
+	ufbx_node *rig = ufbx_find_node(scene, "Rig");
+	ufbx_node *tip = ufbx_find_node(scene, "Tip");
+	ufbxt_assert(rig && rig->scale_helper && tip);
+
+	// Rig scales about (4,-1,2). Tip's pivot stack includes a 90 degree
+	// rotation and yields (5,-1,3) before applying the parent scale.
+	ufbxt_assert_close_vec3_xyz(err, rig->node_to_world.cols[3], -3.0f, 4.0f, -7.0f);
+	ufbxt_assert_close_vec3_xyz(err, tip->node_to_world.cols[3], 7.0f, 1.0f, 5.0f);
+
+	ufbx_baked_anim *bake = ufbx_bake_anim(scene, scene->anim, NULL, NULL);
+	ufbxt_assert(bake);
+	ufbx_baked_node *baked_rig = ufbx_find_baked_node(bake, rig);
+	ufbx_baked_node *baked_tip = ufbx_find_baked_node(bake, tip);
+	ufbxt_assert(baked_rig && baked_tip);
+
+	// Halfway through the animation the X scale is 3.
+	ufbx_vec3 rig_local = { -7.0f, 4.0f, -7.0f };
+	ufbx_vec3 tip_local = { 15.0f, -3.0f, 12.0f };
+	ufbx_transform rt = ufbx_evaluate_transform(scene->anim, rig, 0.5);
+	ufbx_transform tt = ufbx_evaluate_transform(scene->anim, tip, 0.5);
+	ufbxt_assert_close_vec3(err, rt.translation, rig_local);
+	ufbxt_assert_close_vec3(err, tt.translation, tip_local);
+	ufbxt_assert_close_vec3(err, ufbx_evaluate_baked_vec3(baked_rig->translation_keys, 0.5), rig_local);
+	ufbxt_assert_close_vec3(err, ufbx_evaluate_baked_vec3(baked_tip->translation_keys, 0.5), tip_local);
+
+	ufbx_scene *state = ufbx_evaluate_scene(scene, scene->anim, 0.5, NULL, NULL);
+	ufbxt_assert(state);
+	ufbxt_assert_close_vec3_xyz(err, state->nodes.data[tip->typed_id]->node_to_world.cols[3], 8.0f, 1.0f, 5.0f);
+	ufbx_free_scene(state);
+	ufbx_free_baked_anim(bake);
+
+	// Ignoring the parent helper must keep the current node's pivot.
+	rt = ufbx_evaluate_transform_flags(scene->anim, rig, 0.5, UFBX_TRANSFORM_FLAG_IGNORE_SCALE_HELPER);
+	tt = ufbx_evaluate_transform_flags(scene->anim, tip, 0.5, UFBX_TRANSFORM_FLAG_IGNORE_SCALE_HELPER);
+	ufbxt_assert_close_vec3(err, rt.translation, rig_local);
+	ufbxt_assert_close_vec3_xyz(err, tt.translation, 5.0f, -1.0f, 3.0f);
+
+	// Overriding the pivot must not suppress the helper's animated scale.
+	ufbxt_assert(scene->anim->layers.count == 1);
+	ufbx_node *socket = ufbx_find_node(scene, "Socket");
+	ufbxt_assert(socket && socket->scale_helper);
+	ufbx_prop_override_desc pivots[] = {
+		{ rig->element_id, { "ScalingPivot", SIZE_MAX }, { 2.0f, 0.0f, 0.0f } },
+		{ socket->element_id, { "ScalingPivot", SIZE_MAX }, { 1.0f, 0.0f, 0.0f } },
+	};
+	ufbx_anim_opts opts = { 0 };
+	opts.layer_ids.data = &scene->anim->layers.data[0]->typed_id;
+	opts.layer_ids.count = 1;
+	opts.prop_overrides.data = pivots;
+	opts.prop_overrides.count = ufbxt_arraycount(pivots);
+	ufbx_anim *anim = ufbx_create_anim(scene, &opts, NULL);
+	ufbxt_assert(anim);
+	rt = ufbx_evaluate_transform(anim, rig, 0.5);
+	tt = ufbx_evaluate_transform(anim, tip, 0.5);
+	ufbxt_assert_close_vec3_xyz(err, rt.translation, -3.0f, 2.0f, -1.0f);
+	ufbxt_assert_close_vec3(err, tt.translation, tip_local);
+
+	// Socket only gets a pivot from the override. Its 180 degree rotation at
+	// 1.5s must still move it after the last parent scale key at 1.0s.
+	bake = ufbx_bake_anim(scene, anim, NULL, NULL);
+	ufbxt_assert(bake);
+	ufbx_baked_node *baked_socket = ufbx_find_baked_node(bake, socket);
+	ufbxt_assert(baked_socket);
+	ufbx_transform st = ufbx_evaluate_transform(anim, socket, 1.5);
+	ufbxt_assert_close_vec3_xyz(err, st.translation, 4.0f, 0.0f, 0.0f);
+	ufbxt_assert_close_vec3(err, ufbx_evaluate_baked_vec3(baked_socket->translation_keys, 1.5), st.translation);
+	ufbx_free_baked_anim(bake);
+	ufbx_free_anim(anim);
+}
+#endif
+
 UFBXT_FILE_TEST_OPTS_ALT_FLAGS(maya_static_no_inherit_scale_helper, maya_static_no_inherit_scale, ufbxt_scale_helper_opts, UFBXT_FILE_TEST_FLAG_FUZZ_ALWAYS|UFBXT_FILE_TEST_FLAG_FUZZ_OPTS)
 #if UFBXT_IMPL
 {
