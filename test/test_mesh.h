@@ -1789,3 +1789,400 @@ UFBXT_FILE_TEST(maya_mesh_attribs)
 }
 #endif
 
+UFBXT_TEST(maya_mesh_attribs_filter)
+#if UFBXT_IMPL
+{
+	ufbxt_diff_error err = { 0 };
+
+	const ufbx_mesh_attrib_flags base_attribs = UFBX_MESH_ATTRIB_VERTEX_POSITION | UFBX_MESH_ATTRIB_FACES;
+
+	ufbx_mesh_attrib_flags attribs[] = {
+		UFBX_MESH_ATTRIB_VERTEX_NORMAL,
+		UFBX_MESH_ATTRIB_VERTEX_UV,
+		UFBX_MESH_ATTRIB_VERTEX_TANGENT,
+		UFBX_MESH_ATTRIB_VERTEX_BITANGENT,
+		UFBX_MESH_ATTRIB_VERTEX_COLOR,
+		UFBX_MESH_ATTRIB_VERTEX_CREASE,
+		UFBX_MESH_ATTRIB_EDGES,
+		UFBX_MESH_ATTRIB_EDGE_SMOOTHING,
+		UFBX_MESH_ATTRIB_EDGE_CREASE,
+		UFBX_MESH_ATTRIB_FACE_MATERIAL,
+		UFBX_MESH_ATTRIB_FACE_HOLE,
+	};
+
+	const size_t num_permutations = 1 << ufbxt_arraycount(attribs);
+
+	char path[512];
+	ufbxt_file_iterator iter = { "maya_mesh_attribs" };
+	while (ufbxt_next_file(&iter, path, sizeof(path))) {
+		ufbx_load_opts opts = { 0 };
+
+		for (size_t bits = 0; bits < num_permutations; bits++) {
+
+			size_t num_set = 0;
+			ufbx_mesh_attrib_flags flags = base_attribs;
+			for (size_t i = 0; i < ufbxt_arraycount(attribs); i++) {
+				if ((bits & (1u << i)) != 0) {
+					flags |= attribs[i];
+					num_set++;
+				}
+			}
+
+			// Skip permutations that are unlikely to be valuable to make the test faster
+			if (num_set > 3 && num_set < ufbxt_arraycount(attribs) - 3) {
+				continue;
+			}
+
+			opts.filter_mesh_attribs = true;
+			opts.mesh_attribs = flags;
+
+			ufbx_error error;
+			ufbx_scene *scene = ufbx_load_file(path, &opts, &error);
+			if (!scene) {
+				ufbxt_assert(error.type == UFBX_ERROR_BAD_MESH_ATTRIB_FILTER);
+				if ((flags & UFBX_MESH_ATTRIB_ALL_EDGE) != 0 && (flags & UFBX_MESH_ATTRIB_EDGES) == 0) {
+					// Edge attribute without edges
+					continue;
+				} else if ((flags & (UFBX_MESH_ATTRIB_VERTEX_TANGENT|UFBX_MESH_ATTRIB_VERTEX_BITANGENT)) != 0 && (flags & UFBX_MESH_ATTRIB_VERTEX_UV) == 0) {
+					// Tangents/bitangents without UVs
+					continue;
+				}
+			}
+
+			ufbxt_assert(scene);
+
+			ufbxt_check_scene(scene);
+
+			ufbx_node *node = ufbx_find_node(scene, "pCube1");
+			ufbxt_assert(node);
+
+			ufbx_mesh *mesh = node->mesh;
+			ufbxt_assert(mesh);
+
+			const size_t num_indices = 24;
+			const size_t num_edges = 12;
+
+			{
+				ufbxt_assert(mesh->vertex_position.exists);
+				ufbxt_assert(mesh->vertex_position.unique_per_vertex);
+				ufbxt_assert(mesh->vertex_position.indices.count == num_indices);
+				ufbxt_assert(mesh->vertex_position.values.count == 8);
+			}
+
+			if (flags & UFBX_MESH_ATTRIB_VERTEX_NORMAL) {
+				ufbxt_assert(mesh->vertex_normal.exists);
+				ufbxt_assert(!mesh->vertex_normal.unique_per_vertex);
+				ufbxt_assert(mesh->vertex_normal.indices.count == num_indices);
+
+				// If we have smoothing we can compare the normals to the generated ones
+				const bool expect_ok = (flags & UFBX_MESH_ATTRIB_EDGE_SMOOTHING) == UFBX_MESH_ATTRIB_EDGE_SMOOTHING;
+
+				{
+					ufbx_topo_edge topo[24];
+					uint32_t normal_indices[24];
+					ufbx_vec3 normals[24];
+					ufbx_compute_topology(mesh, topo, num_indices);
+					ufbx_generate_normal_mapping(mesh, topo, num_indices, normal_indices, num_indices, false);
+					ufbx_compute_normals(mesh, &mesh->vertex_position, normal_indices, num_indices, normals, num_indices, UFBX_NORMAL_WEIGHTING_ANGLE_AND_AREA);
+
+					ufbx_real max_normal_err = 0.0f;
+					for (size_t i = 0; i < num_indices; i++) {
+						ufbx_vec3 normal = ufbx_get_vertex_vec3(&mesh->vertex_normal, i);
+						ufbx_vec3 ref_normal = normals[normal_indices[i]];
+
+						if (expect_ok) {
+							ufbxt_assert_close_vec3(&err, normal, ref_normal);
+						} else {
+							ufbx_real normal_err = ufbxt_length3(ufbxt_sub3(normal, ref_normal));
+							max_normal_err = ufbxt_max(max_normal_err, normal_err);
+						}
+					}
+
+					if (!expect_ok) {
+						ufbxt_assert(max_normal_err > 0.1f);
+					}
+				}
+			} else {
+				ufbxt_assert(!mesh->vertex_normal.exists);
+			}
+
+			if (flags & UFBX_MESH_ATTRIB_VERTEX_UV) {
+				ufbxt_assert(mesh->vertex_uv.exists);
+				ufbxt_assert(mesh->uv_sets.count == 2);
+
+				{
+					ufbx_uv_set set = mesh->uv_sets.data[0];
+					ufbxt_assert(set.vertex_uv.exists);
+					ufbxt_assert(!strcmp(set.name.data, "map1"));
+
+					ufbxt_assert(set.vertex_tangent.exists == ((flags & UFBX_MESH_ATTRIB_VERTEX_TANGENT) != 0));
+					ufbxt_assert(set.vertex_bitangent.exists == ((flags & UFBX_MESH_ATTRIB_VERTEX_BITANGENT) != 0));
+				}
+
+				{
+					ufbx_uv_set set = mesh->uv_sets.data[1];
+					ufbxt_assert(set.vertex_uv.exists);
+					ufbxt_assert(!strcmp(set.name.data, "second"));
+
+					const uint32_t offsets[] = { 2, 1, 4, 3, 0, 5 };
+					ufbxt_assert(ufbxt_arraycount(offsets) == mesh->num_faces);
+
+					for (size_t face_ix = 0; face_ix < mesh->num_faces; face_ix++) {
+						ufbx_face face = mesh->faces.data[face_ix];
+						ufbxt_assert(face.num_indices == 4);
+
+						ufbx_vec2 avg_uv = { 0.0f, 0.0f };
+						for (size_t i = 0; i < face.num_indices; i++) {
+							ufbx_vec2 uv = ufbx_get_vertex_vec2(&set.vertex_uv, face.index_begin + i);
+							avg_uv.x += uv.x;
+							avg_uv.y += uv.y;
+						}
+						avg_uv.x /= 4.0f;
+						avg_uv.y /= 4.0f;
+
+						ufbxt_assert(avg_uv.x > 0.0f);
+						ufbxt_assert(avg_uv.y > 0.0f);
+
+						double mod_x = fmod(avg_uv.x, 1.0f);
+						double mod_y = fmod(avg_uv.y, 1.0f);
+						ufbxt_assert_close_double(&err, mod_x, 0.5);
+						ufbxt_assert_close_double(&err, mod_y, 0.5);
+
+						uint32_t offset = (uint32_t)floor(avg_uv.x);
+						ufbxt_assert(offset == offsets[face_ix]);
+					}
+
+					ufbxt_assert(set.vertex_tangent.exists == ((flags & UFBX_MESH_ATTRIB_VERTEX_TANGENT) != 0));
+					ufbxt_assert(set.vertex_bitangent.exists == ((flags & UFBX_MESH_ATTRIB_VERTEX_BITANGENT) != 0));
+				}
+
+			} else {
+				ufbxt_assert(!mesh->vertex_uv.exists);
+				ufbxt_assert(mesh->uv_sets.count == 0);
+			}
+
+			if (flags & UFBX_MESH_ATTRIB_VERTEX_TANGENT) {
+				ufbxt_assert(mesh->vertex_tangent.exists);
+				ufbxt_assert(mesh->uv_sets.count == 2);
+
+				for (size_t set_ix = 0; set_ix < 2; set_ix++) {
+					ufbx_uv_set set = mesh->uv_sets.data[set_ix];
+
+					for (size_t i = 0; i < num_indices; i++) {
+						ufbx_vec3 tangent = ufbx_get_vertex_vec3(&set.vertex_tangent, i);
+						ufbxt_assert_close_real(&err, ufbxt_length3(tangent), 1.0f);
+						if (flags & UFBX_MESH_ATTRIB_VERTEX_NORMAL) {
+							ufbx_vec3 normal = ufbx_get_vertex_vec3(&mesh->vertex_normal, i);
+							ufbxt_assert_close_real(&err, ufbxt_dot3(normal, tangent), 0.0f);
+						}
+						if (flags & UFBX_MESH_ATTRIB_VERTEX_BITANGENT) {
+							ufbx_vec3 bitangent = ufbx_get_vertex_vec3(&set.vertex_bitangent, i);
+							ufbxt_assert_close_real(&err, ufbxt_dot3(bitangent, tangent), 0.0f);
+						}
+					}
+				}
+
+			} else {
+				ufbxt_assert(!mesh->vertex_tangent.exists);
+			}
+
+			if (flags & UFBX_MESH_ATTRIB_VERTEX_BITANGENT) {
+				ufbxt_assert(mesh->vertex_bitangent.exists);
+				ufbxt_assert(mesh->uv_sets.count == 2);
+
+				for (size_t set_ix = 0; set_ix < 2; set_ix++) {
+					ufbx_uv_set set = mesh->uv_sets.data[set_ix];
+
+					for (size_t i = 0; i < num_indices; i++) {
+						ufbx_vec3 bitangent = ufbx_get_vertex_vec3(&set.vertex_bitangent, i);
+						ufbxt_assert_close_real(&err, ufbxt_length3(bitangent), 1.0f);
+						if (flags & UFBX_MESH_ATTRIB_VERTEX_NORMAL) {
+							ufbx_vec3 normal = ufbx_get_vertex_vec3(&mesh->vertex_normal, i);
+							ufbxt_assert_close_real(&err, ufbxt_dot3(normal, bitangent), 0.0f);
+						}
+						if (flags & UFBX_MESH_ATTRIB_VERTEX_TANGENT) {
+							ufbx_vec3 tangent = ufbx_get_vertex_vec3(&set.vertex_tangent, i);
+							ufbxt_assert_close_real(&err, ufbxt_dot3(tangent, bitangent), 0.0f);
+						}
+					}
+				}
+
+			} else {
+				ufbxt_assert(!mesh->vertex_bitangent.exists);
+			}
+
+			if (flags & UFBX_MESH_ATTRIB_VERTEX_COLOR) {
+				ufbxt_assert(mesh->vertex_color.exists);
+				ufbxt_assert(mesh->color_sets.count == 2);
+
+				{
+					ufbx_color_set set = mesh->color_sets.data[0];
+					ufbxt_assert(!strcmp(set.name.data, "base"));
+
+					for (size_t i = 0; i < num_indices; i++) {
+						ufbx_vec3 pos = ufbx_get_vertex_vec3(&mesh->vertex_position, i);
+						ufbx_vec4 color = ufbx_get_vertex_vec4(&set.vertex_color, i);
+						ufbx_vec4 ref_color = { 0.0f, 0.0f, 0.0f, 1.0f };
+						if (pos.y > 0.0f) {
+							ref_color.x = 1.0f;
+							ref_color.y = 1.0f;
+							ref_color.z = 1.0f;
+						}
+
+						ufbxt_assert_close_vec4(&err, color, ref_color);
+					}
+				}
+
+				{
+					ufbx_color_set set = mesh->color_sets.data[1];
+					ufbxt_assert(!strcmp(set.name.data, "RGB"));
+
+					for (size_t i = 0; i < num_indices; i++) {
+						ufbx_vec3 pos = ufbx_get_vertex_vec3(&mesh->vertex_position, i);
+						ufbx_vec4 color = ufbx_get_vertex_vec4(&set.vertex_color, i);
+						ufbx_vec4 ref_color = { 0.0f, 0.0f, 0.0f, 1.0f };
+						if (pos.x > 0.0f && pos.y < 0.0f && pos.z < 0.0f) {
+							ref_color.x = 1.0f;
+						} else if (pos.x < 0.0f && pos.y > 0.0f && pos.z < 0.0f) {
+							ref_color.y = 1.0f;
+						} else if (pos.x < 0.0f && pos.y < 0.0f && pos.z > 0.0f) {
+							ref_color.z = 1.0f;
+						}
+
+						ufbxt_assert_close_vec4(&err, color, ref_color);
+					}
+				}
+
+			} else {
+				ufbxt_assert(!mesh->vertex_color.exists);
+				ufbxt_assert(mesh->color_sets.count == 0);
+			}
+
+			if (flags & UFBX_MESH_ATTRIB_VERTEX_CREASE) {
+				ufbxt_assert(mesh->vertex_crease.exists);
+
+				for (size_t i = 0; i < mesh->num_indices; i++) {
+					ufbx_real crease = ufbx_get_vertex_real(&mesh->vertex_crease, i);
+
+					ufbx_real ref = 0.0f;
+					ufbx_vec3 pos = ufbx_get_vertex_vec3(&mesh->vertex_position, i);
+					if (pos.y > 0.0 && pos.x < 0.0) {
+						ref = (ufbx_real)0.175;
+					}
+
+					ufbxt_assert_close_real(&err, crease, ref);
+				}
+			} else {
+				ufbxt_assert(!mesh->vertex_crease.exists);
+			}
+
+			if (flags & UFBX_MESH_ATTRIB_EDGES) {
+				ufbxt_assert(mesh->edges.count == num_edges);
+
+				uint32_t edge_vertex_count[8] = { 0 };
+				ufbxt_assert(ufbxt_arraycount(edge_vertex_count) == mesh->num_vertices);
+
+				for (size_t i = 0; i < mesh->num_edges; i++) {
+					ufbx_edge edge = mesh->edges.data[i];
+
+					edge_vertex_count[mesh->vertex_indices.data[edge.a]]++;
+					edge_vertex_count[mesh->vertex_indices.data[edge.b]]++;
+				}
+
+				for (size_t i = 0; i < mesh->num_vertices; i++) {
+					ufbxt_assert(edge_vertex_count[i] == 3);
+				}
+
+			} else {
+				ufbxt_assert(mesh->edges.count == 0);
+			}
+
+			if (flags & UFBX_MESH_ATTRIB_EDGE_SMOOTHING) {
+				ufbxt_assert(mesh->edge_smoothing.count == num_edges);
+
+				for (size_t i = 0; i < mesh->num_edges; i++) {
+					ufbx_edge edge = mesh->edges.data[i];
+					bool smoothing = mesh->edge_smoothing.data[i];
+
+					bool ref = false;
+					ufbx_vec3 pos_a = ufbx_get_vertex_vec3(&mesh->vertex_position, edge.a);
+					ufbx_vec3 pos_b = ufbx_get_vertex_vec3(&mesh->vertex_position, edge.b);
+					if (pos_a.y > 0.0 && pos_b.y > 0.0) {
+						ref = true;
+					}
+
+					ufbxt_assert(smoothing == ref);
+				}
+			} else {
+				ufbxt_assert(mesh->edge_smoothing.count == 0);
+			}
+
+			if (flags & UFBX_MESH_ATTRIB_EDGE_CREASE) {
+				ufbxt_assert(mesh->edge_crease.count == num_edges);
+
+				for (size_t i = 0; i < mesh->num_edges; i++) {
+					ufbx_edge edge = mesh->edges.data[i];
+					ufbx_real crease = mesh->edge_crease.data[i];
+
+					ufbx_real ref = 0.0f;
+					ufbx_vec3 pos_a = ufbx_get_vertex_vec3(&mesh->vertex_position, edge.a);
+					ufbx_vec3 pos_b = ufbx_get_vertex_vec3(&mesh->vertex_position, edge.b);
+					if (pos_a.y < 0.0 && pos_b.y < 0.0) {
+						ref = (ufbx_real)0.15;
+					}
+
+					ufbxt_assert_close_real(&err, crease, ref);
+				}
+			} else {
+				ufbxt_assert(mesh->edge_crease.count == 0);
+			}
+
+			if (flags & UFBX_MESH_ATTRIB_FACE_MATERIAL) {
+				ufbxt_assert(mesh->face_material.count == mesh->num_faces);
+
+				for (size_t face_ix = 0; face_ix < mesh->num_faces; face_ix++) {
+					ufbx_face face = mesh->faces.data[face_ix];
+					ufbx_vec3 normal = ufbx_get_weighted_face_normal(&mesh->vertex_position, face);
+
+					uint32_t ref = 0;
+					if (normal.y > 0.5f) {
+						ref = 1;
+					}
+
+					ufbxt_assert(mesh->face_material.data[face_ix] == ref);
+				}
+			} else {
+				// ufbx will patch default face material if we ignore loading it
+				// TODO: Should this behavior be changed?
+				ufbxt_assert(mesh->face_material.count == 6);
+				for (size_t face_ix = 0; face_ix < mesh->num_faces; face_ix++) {
+					ufbxt_assert(mesh->face_material.data[face_ix] == 0);
+				}
+			}
+
+			if (flags & UFBX_MESH_ATTRIB_FACE_HOLE) {
+				ufbxt_assert(mesh->face_hole.count == mesh->num_faces);
+
+				for (size_t face_ix = 0; face_ix < mesh->num_faces; face_ix++) {
+					ufbx_face face = mesh->faces.data[face_ix];
+					ufbx_vec3 normal = ufbx_get_weighted_face_normal(&mesh->vertex_position, face);
+
+					bool ref = false;
+					if (normal.x > 0.5f) {
+						ref = true;
+					}
+
+					ufbxt_assert(mesh->face_hole.data[face_ix] == ref);
+				}
+			} else {
+				ufbxt_assert(mesh->face_hole.count == 0);
+			}
+
+			ufbx_free_scene(scene);
+		}
+	}
+
+	ufbxt_logf(".. Absolute diff: avg %.3g, max %.3g (%zu tests)", err.sum / (ufbx_real)err.num, err.max, err.num);
+}
+#endif
+

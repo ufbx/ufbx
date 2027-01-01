@@ -15,10 +15,10 @@ FBXHeaderExtension:  {
 		Year: 2027
 		Month: 1
 		Day: 1
-		Hour: 17
-		Minute: 39
-		Second: 46
-		Millisecond: 268
+		Hour: 18
+		Minute: 41
+		Second: 31
+		Millisecond: 553
 	}
 	Creator: "FBX SDK/FBX Plugins version 2020.3.9"
 }
@@ -139,7 +139,7 @@ Objects:  {
 			Property: "Lcl Rotation", "Lcl Rotation", "A",0,0,0
 			Property: "Lcl Scaling", "Lcl Scaling", "A",1,1,1
 			Property: "Visibility", "Visibility", "A",1
-			Property: "currentUVSet", "KString", "U", "second"
+			Property: "currentUVSet", "KString", "U", "map1"
 			Property: "Color", "ColorRGB", "N",0.8,0.8,0.8
 			Property: "BBoxMin", "Vector3D", "N",0,0,0
 			Property: "BBoxMax", "Vector3D", "N",0,0,0
@@ -151,7 +151,7 @@ Objects:  {
 		MultiTake: 0
 		Shading: T
 		Culling: "CullingOff"
-		Smoothness: 2
+		Smoothness: 3
 		PreviewDivisionLevels: 2
 		RenderDivisionLevels: 2
 		DisplaySubdivisions: 0
@@ -198,15 +198,14 @@ Objects:  {
 			Name: "second"
 			MappingInformationType: "ByPolygonVertex"
 			ReferenceInformationType: "Direct"
-			Binormals: 0,1,0,-0.923879563808441,-0.382683426141739,0,-0.81649649143219,0.408248662948608,0.408248364925385,0.707106709480286
-             ,0.70710688829422,4.17232513427734e-07,0.707106709480286,0.70710688829422,4.17232513427734e-07,-0.81649649143219
-             ,0.408248662948608,0.408248364925385,-0.70710676908493,0.707106828689575,1.49011611938477e-08,0.707106828689575
-             ,5.51342907328944e-07,-0.70710676908493,0.707106828689575,5.51342907328944e-07,-0.70710676908493,-0.70710676908493
-             ,0.707106828689575,1.49011611938477e-08,0,1,5.36441632448259e-07,0.923879563808441,-0.382683396339417,-2.05287307153412e-07
-             ,-0,0,1,-0.923879623413086,-0,-0.382683247327805,-0,-0,-1,0.923879623413086,0,0.382683247327805,-0,1,0,-5.32906585951954e-15
-             ,1,1.78813891693608e-07,-0.70710676908493,0.707106828689575,1.49011611938477e-08,-0.81649649143219,0.408248662948608
-             ,0.408248364925385,2.98023294931227e-08,1,-0,2.9802325940409e-08,1,1.78813891693608e-07,0.707106709480286,0.70710700750351
-             ,2.98023195455244e-07,0.707106709480286,0.707106828689575,1.34110450744629e-07
+			Binormals: 0,1,-0,0,1,-0,-1.49011629702045e-08,0.707106828689575,-0.70710676908493,1.49011611938477e-08,0.70710688829422
+             ,-0.707106709480286,1.49011611938477e-08,0.70710688829422,-0.707106709480286,-1.49011629702045e-08,0.707106828689575
+             ,-0.70710676908493,0,-0.707106590270996,-0.707107067108154,0,-0.707106530666351,-0.707107067108154,0,-0.707106530666351
+             ,-0.707107067108154,0,-0.707106590270996,-0.707107067108154,0,-1,-5.36441632448259e-07,0,-1,-5.36441632448259e-07
+             ,0,0,1,0,0,1,0,0,1,0,0,1,-0,1,0,-5.32906585951954e-15,1,1.78813891693608e-07,-0.707106649875641,0.707106947898865
+             ,2.23517389486005e-07,-0.707106590270996,0.70710700750351,1.04308142567788e-07,2.98023294931227e-08,1,0,2.9802325940409e-08
+             ,1,1.78813891693608e-07,0.707106709480286,0.70710700750351,2.98023195455244e-07,0.707106709480286,0.707106828689575
+             ,1.34110450744629e-07
 		}
 		LayerElementTangent: 0 {
 			Version: 101
@@ -227,16 +226,14 @@ Objects:  {
 			Name: "second"
 			MappingInformationType: "ByPolygonVertex"
 			ReferenceInformationType: "Direct"
-			Tangents: 1,0,0,-0.382683426141739,0.923879563808441,0,1.03238271265127e-07,0.707106649875641,-0.707106947898865,0.408248007297516
-             ,-0.408248394727707,0.816496670246124,0.408248007297516,-0.408248394727707,0.816496670246124,1.03238271265127e-07
-             ,0.707106649875641,-0.707106947898865,-0.408248156309128,-0.408248096704483,-0.816496789455414,0.408248007297516
-             ,0.816496610641479,0.408248662948608,0.408248007297516,0.816496610641479,0.408248662948608,-0.408248156309128
-             ,-0.408248096704483,-0.816496789455414,-1,0,0,0.382683396339417,0.923879563808441,4.95607480388571e-07,1,0,0
-             ,-0.382683247327805,0,0.923879623413086,-1,0,0,0.382683247327805,0,-0.923879623413086,2.98023028477701e-08,0
-             ,-1,2.98023028477701e-08,1.78813891693608e-07,-1,-0.408248156309128,-0.408248096704483,-0.816496789455414,1.03238271265127e-07
-             ,0.707106649875641,-0.707106947898865,2.98023028477701e-08,-8.88178049123211e-16,-1,2.98023081768406e-08,1.78813891693608e-07
-             ,-1,-0.408248215913773,0.408248394727707,-0.816496729850769,0.408248245716095,-0.408248007297516,-0.816496729850769
-             
+			Tangents: 1,-0,-0,1,-0,0,0.816496431827545,-0.408248394727707,-0.408248454332352,0.8164963722229,0.408248454332352,0.408248543739319
+             ,0.8164963722229,0.408248454332352,0.408248543739319,0.816496431827545,-0.408248394727707,-0.408248454332352
+             ,0.81649649143219,-0.408248543739319,0.408248245716095,0.816496431827545,0.408248573541641,-0.408248275518417
+             ,0.816496431827545,0.408248573541641,-0.408248275518417,0.81649649143219,-0.408248543739319,0.408248245716095
+             ,1,0,0,1,0,0,1,0,-0,1,0,-0,1,0,-0,1,0,-0,2.98023028477701e-08,0,-1,2.98023028477701e-08,1.78813891693608e-07
+             ,-1,-0.408248335123062,-0.408247917890549,-0.816496908664703,0.408248245716095,0.408248126506805,-0.816496670246124
+             ,-2.98023028477701e-08,8.88178049123211e-16,1,-2.98023081768406e-08,-1.78813891693608e-07,1,0.408248215913773
+             ,-0.408248394727707,0.816496729850769,-0.408248245716095,0.408248007297516,0.816496729850769
 		}
 		LayerElementColor: 0 {
 			Version: 101
@@ -270,8 +267,8 @@ Objects:  {
 			Name: "second"
 			MappingInformationType: "ByPolygonVertex"
 			ReferenceInformationType: "IndexToDirect"
-			UV: 0,0,0,0,0,1,0,1,1,1,1,1,1,0,1,0
-			UVIndex: 0,1,2,3,3,2,4,5,5,4,6,7,7,6,1,0,1,6,4,2,7,0,3,5
+			UV: 6,0,0,0,0,1,6,1,1,1,5,1,1,0,5,0,2,0,3,0,3,1,2,1,1,0,2,0,2,1,1,1,4,0,5,0,5,1,4,1,3,0,4,0,4,1,3,1
+			UVIndex: 8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,1,6,4,2,7,0,3,5
 		}
 		LayerElementSmoothing: 0 {
 			Version: 101
@@ -391,15 +388,15 @@ Objects:  {
 			Property: "Original|ApplicationVendor", "KString", "", "Autodesk"
 			Property: "Original|ApplicationName", "KString", "", "Maya"
 			Property: "Original|ApplicationVersion", "KString", "", "2027"
-			Property: "Original|DateTime_GMT", "DateTime", "", "01/01/2027 15:39:46.266"
+			Property: "Original|DateTime_GMT", "DateTime", "", "01/01/2027 16:41:31.552"
 			Property: "Original|FileName", "KString", "", "D:\Dev\clean\ufbx\data\maya_mesh_attribs_6100_ascii.fbx"
 			Property: "LastSaved", "Compound", ""
 			Property: "LastSaved|ApplicationVendor", "KString", "", "Autodesk"
 			Property: "LastSaved|ApplicationName", "KString", "", "Maya"
 			Property: "LastSaved|ApplicationVersion", "KString", "", "2027"
-			Property: "LastSaved|DateTime_GMT", "DateTime", "", "01/01/2027 15:39:46.266"
+			Property: "LastSaved|DateTime_GMT", "DateTime", "", "01/01/2027 16:41:31.552"
 			Property: "Original|ApplicationActiveProject", "KString", "", "D:\Dev\clean\ufbx\data"
-			Property: "Original|ApplicationNativeFile", "KString", "", "C:\Users\Datacube\Documents\maya\projects\default\scenes\cube_attribs.mb"
+			Property: "Original|ApplicationNativeFile", "KString", "", "C:\Users\Datacube\Documents\maya\projects\default\scenes\cube_attribs_uvs.mb"
              
 		}
 	}
@@ -494,7 +491,7 @@ Objects:  {
 			Property: "RootBindingName", "KString", "", "root"
 		}
 	}
-	BindingTable: "BindingTable::root 7", "" {
+	BindingTable: "BindingTable::root 14", "" {
 		Version: 100
 		Properties60:  {
 			Property: "TargetName", "KString", "", "root"
@@ -580,7 +577,7 @@ Objects:  {
 Connections:  {
 	Connect: "OO", "Model::pCube1", "Model::Scene"
 	Connect: "OO", "Material::openPBR_shader1", "Implementation::openPBR_shader1_Implementation"
-	Connect: "OO", "BindingTable::root 7", "Implementation::openPBR_shader1_Implementation"
+	Connect: "OO", "BindingTable::root 14", "Implementation::openPBR_shader1_Implementation"
 	Connect: "OO", "Material::openPBR_shader1", "Model::pCube1"
 	Connect: "OO", "Material::TopMaterial", "Model::pCube1"
 }
