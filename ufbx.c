@@ -13600,7 +13600,7 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 	mesh->vertex_position.indices.count = mesh->num_indices;
 	mesh->vertex_position.unique_per_vertex = true;
 
-	ufbx_mesh_attrib_flags attribs = UFBX_MESH_ATTRIB_VERTEX_POSITION | UFBX_MESH_ATTRIB_FACES;
+	uint32_t attribs = UFBX_MESH_ATTRIB_VERTEX_POSITION | UFBX_MESH_ATTRIB_FACES;
 
 	// Check/make sure that the last index is negated (last of polygon)
 	if (mesh->num_indices > 0) {
@@ -13895,7 +13895,7 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 		}
 	}
 
-	mesh->declared_attribs = attribs;
+	mesh->declared_attribs = (ufbx_mesh_attrib_flags)attribs;
 
 	// Always use a default zero material, this will be removed if no materials are found
 	if (!mesh->face_material.count) {
