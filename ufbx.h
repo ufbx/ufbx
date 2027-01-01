@@ -1206,6 +1206,42 @@ typedef enum ufbx_subdivision_boundary UFBX_ENUM_REPR {
 
 UFBX_ENUM_TYPE(ufbx_subdivision_boundary, UFBX_SUBDIVISION_BOUNDARY, UFBX_SUBDIVISION_BOUNDARY_SHARP_INTERIOR);
 
+// Mesh vertex/edge/face attributes.
+//
+// HINT: Can be used to filter unused aspects of geometry during loading using `ufbx_load_opts.mesh_attribs`
+typedef enum ufbx_mesh_attrib_flags UFBX_FLAG_REPR {
+
+	// Per-vertex attributes
+	UFBX_MESH_ATTRIB_VERTEX_POSITION = 0x1,      // < Vertex position, `ufbx_mesh.vertex_position`. Currently required to load meshes.
+	UFBX_MESH_ATTRIB_VERTEX_NORMAL = 0x2,        // < Vertex normal, `ufbx_mesh.vertex_normal`
+	UFBX_MESH_ATTRIB_VERTEX_UV = 0x4,            // < Vertex UV, `ufbx_mesh.vertex_uv`
+	UFBX_MESH_ATTRIB_VERTEX_TANGENT = 0x8,       // < Vertex tangent, `ufbx_mesh.vertex_tangent`
+	UFBX_MESH_ATTRIB_VERTEX_BITANGENT = 0x10,    // < Vertex bitangent or "binormal" in FBX, `ufbx_mesh.vertex_bitangent`
+	UFBX_MESH_ATTRIB_VERTEX_COLOR = 0x20,        // < Vertex color, `ufbx_mesh.vertex_color`
+	UFBX_MESH_ATTRIB_VERTEX_CREASE = 0x40,       // < Vertex crease, `ufbx_mesh.vertex_crease`
+
+	// Per-edge attributes
+	UFBX_MESH_ATTRIB_EDGES = 0x1000,             // < Edges, `ufbx_mesh.edges`
+	UFBX_MESH_ATTRIB_EDGE_SMOOTHING = 0x2000,    // < Edge crease, `ufbx_mesh.edge_smoothing`
+	UFBX_MESH_ATTRIB_EDGE_CREASE = 0x4000,       // < Edge crease, `ufbx_mesh.edge_crease`
+	UFBX_MESH_ATTRIB_EDGE_VISIBILITY = 0x8000,   // < Edge crease, `ufbx_mesh.edge_visibility`
+
+	// Per-face attributes
+	UFBX_MESH_ATTRIB_FACES = 0x100000,           // < Faces, `ufbx_mesh.faces`. Currently required to load meshes.
+	UFBX_MESH_ATTRIB_FACE_MATERIAL = 0x200000,   // < Face material, `ufbx_mesh.face_material`
+	UFBX_MESH_ATTRIB_FACE_SMOOTHING = 0x400000,  // < Face smoothing, `ufbx_mesh.face_smoothing_mask` / `ufbx_mesh.face_smoothing`
+	UFBX_MESH_ATTRIB_FACE_GROUP = 0x800000,      // < Face group, `ufbx_mesh.face_group`
+	UFBX_MESH_ATTRIB_FACE_HOLE = 0x1000000,      // < Face holes, `ufbx_mesh.face_hole`
+
+	// Compound masks
+	UFBX_MESH_ATTRIB_ALL_VERTEX = 0x00000fff,    // < All vertex attributes
+	UFBX_MESH_ATTRIB_ALL_EDGE   = 0x000ff000,    // < All edge attributes
+	UFBX_MESH_ATTRIB_ALL_FACE   = 0x0ff00000,    // < All face attributes
+	UFBX_MESH_ATTRIB_ALL        = 0x7fffffff,    // < All mesh attributes
+	UFBX_MESH_ATTRIB_NONE       = 0x0,           // < No mesh attributes
+
+} ufbx_mesh_attrib_flags;
+
 // Polygonal mesh geometry.
 //
 // Example mesh with two triangles (x, z) and a quad (y).
@@ -4728,6 +4764,11 @@ typedef struct ufbx_load_opts {
 
 	bool evaluate_skinning; // < Evaluate skinning (see ufbx_mesh.skinned_vertices)
 	bool evaluate_caches;   // < Evaluate vertex caches (see ufbx_mesh.skinned_vertices)
+
+	// Filter mesh attributes, retaining only ones you care about.
+	// HINT: Either list the ones you need or use `UFBX_MESH_ATTRIB_ALL & ~(ignore_flags)` to ignore.
+	bool filter_mesh_attribs;
+	ufbx_mesh_attrib_flags mesh_attribs;
 
 	// Try to open external files referenced by the main file automatically.
 	// Applies to geometry caches and .mtl files for OBJ.
