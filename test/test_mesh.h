@@ -1782,3 +1782,10 @@ UFBXT_FILE_TEST_ALT(face_smoothing_mask_subdivision, synthetic_smoothing_groups_
 	ufbx_free_mesh(sub_mesh);
 }
 #endif
+
+UFBXT_FILE_TEST(maya_mesh_attribs)
+#if UFBXT_IMPL
+{
+}
+#endif
+
