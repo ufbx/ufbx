@@ -1377,6 +1377,9 @@ struct ufbx_mesh {
 	// as they use this material order by default.
 	ufbx_uint32_list material_part_usage_order;
 
+	// Declared attributes in the file, even if they have invalid/skipped geometry.
+	ufbx_mesh_attrib_flags declared_attribs;
+
 	// Skinned vertex positions, for efficiency the skinned positions are the
 	// same as the static ones for non-skinned meshes and `skinned_is_local`
 	// is set to true meaning you need to transform them manually using

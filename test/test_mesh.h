@@ -1811,6 +1811,12 @@ UFBXT_TEST(maya_mesh_attribs_filter)
 		UFBX_MESH_ATTRIB_FACE_SMOOTHING,
 	};
 
+	const ufbx_mesh_attrib_flags ref_attribs = UFBX_MESH_ATTRIB_VERTEX_POSITION | UFBX_MESH_ATTRIB_FACES
+		| UFBX_MESH_ATTRIB_VERTEX_NORMAL | UFBX_MESH_ATTRIB_VERTEX_UV | UFBX_MESH_ATTRIB_VERTEX_TANGENT
+		| UFBX_MESH_ATTRIB_VERTEX_BITANGENT | UFBX_MESH_ATTRIB_VERTEX_COLOR | UFBX_MESH_ATTRIB_VERTEX_CREASE
+		| UFBX_MESH_ATTRIB_EDGES | UFBX_MESH_ATTRIB_EDGE_SMOOTHING | UFBX_MESH_ATTRIB_EDGE_CREASE
+		| UFBX_MESH_ATTRIB_FACE_MATERIAL | UFBX_MESH_ATTRIB_FACE_HOLE;
+
 	const size_t num_permutations = 1 << ufbxt_arraycount(attribs);
 
 	char path[512];
@@ -1859,6 +1865,9 @@ UFBXT_TEST(maya_mesh_attribs_filter)
 
 			ufbx_mesh *mesh = node->mesh;
 			ufbxt_assert(mesh);
+
+			// We should report what attribs existed in the source mesh, even if they are filtered
+			ufbxt_assert(mesh->declared_attribs == ref_attribs);
 
 			const size_t num_indices = 24;
 			const size_t num_edges = 12;

@@ -13573,7 +13573,6 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 
 	ufbxi_value_array *vertices = ufbxi_get_array(node_vertices, 'r');
 	ufbxi_value_array *indices = node_indices ? ufbxi_get_array(node_indices, 'i') : NULL;
-	ufbxi_value_array *edge_indices = ufbxi_find_array(node, ufbxi_Edges, 'i');
 	ufbxi_check(vertices);
 	ufbxi_check(!node_indices || indices); // If node_indices exists, it must be an array
 	ufbxi_check(vertices->size % 3 == 0);
@@ -13601,6 +13600,8 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 	mesh->vertex_position.indices.count = mesh->num_indices;
 	mesh->vertex_position.unique_per_vertex = true;
 
+	ufbx_mesh_attrib_flags attribs = UFBX_MESH_ATTRIB_VERTEX_POSITION | UFBX_MESH_ATTRIB_FACES;
+
 	// Check/make sure that the last index is negated (last of polygon)
 	if (mesh->num_indices > 0) {
 		if ((int32_t)index_data[mesh->num_indices - 1] >= 0) {
@@ -13609,41 +13610,47 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 		}
 	}
 
-	// Read edges before un-negating the indices
-	if (edge_indices) {
-		size_t num_edges = edge_indices->size;
-		ufbx_edge *edges = ufbxi_push(&uc->result, ufbx_edge, num_edges);
-		ufbxi_check(edges);
+	ufbxi_node *edge_node = ufbxi_find_child(node, ufbxi_Edges);
+	if (edge_node) {
+		attribs |= UFBX_MESH_ATTRIB_EDGES;
 
-		size_t dst_ix = 0;
+		// Read edges before un-negating the indices
+		ufbxi_value_array *edge_indices = ufbxi_get_array(edge_node, 'i');
+		if (edge_indices) {
+			size_t num_edges = edge_indices->size;
+			ufbx_edge *edges = ufbxi_push(&uc->result, ufbx_edge, num_edges);
+			ufbxi_check(edges);
 
-		// Edges are represented using a single index into PolygonVertexIndex.
-		// The edge is between two consecutive vertices in the polygon.
-		uint32_t *edge_data = (uint32_t*)edge_indices->data;
-		for (size_t i = 0; i < num_edges; i++) {
-			uint32_t index_ix = edge_data[i];
-			if (index_ix >= mesh->num_indices) {
-				if (uc->opts.strict) ufbxi_fail("Edge index out of bounds");
-				continue;
-			}
-			edges[dst_ix].a = index_ix;
-			if ((int32_t)index_data[index_ix] < 0) {
-				// Previous index is the last one of this polygon, rewind to first index.
-				while (index_ix > 0 && (int32_t)index_data[index_ix - 1] >= 0) {
-					index_ix--;
+			size_t dst_ix = 0;
+
+			// Edges are represented using a single index into PolygonVertexIndex.
+			// The edge is between two consecutive vertices in the polygon.
+			uint32_t *edge_data = (uint32_t*)edge_indices->data;
+			for (size_t i = 0; i < num_edges; i++) {
+				uint32_t index_ix = edge_data[i];
+				if (index_ix >= mesh->num_indices) {
+					if (uc->opts.strict) ufbxi_fail("Edge index out of bounds");
+					continue;
 				}
-			} else {
-				// Connect to the next index in the same polygon
-				index_ix++;
+				edges[dst_ix].a = index_ix;
+				if ((int32_t)index_data[index_ix] < 0) {
+					// Previous index is the last one of this polygon, rewind to first index.
+					while (index_ix > 0 && (int32_t)index_data[index_ix - 1] >= 0) {
+						index_ix--;
+					}
+				} else {
+					// Connect to the next index in the same polygon
+					index_ix++;
+				}
+				ufbxi_check(index_ix < mesh->num_indices);
+				edges[dst_ix].b = index_ix;
+				dst_ix++;
 			}
-			ufbxi_check(index_ix < mesh->num_indices);
-			edges[dst_ix].b = index_ix;
-			dst_ix++;
-		}
 
-		mesh->edges.data = edges;
-		mesh->edges.count = dst_ix;
-		mesh->num_edges = mesh->edges.count;
+			mesh->edges.data = edges;
+			mesh->edges.count = dst_ix;
+			mesh->num_edges = mesh->edges.count;
+		}
 	}
 
 	ufbxi_check(ufbxi_process_indices(uc, mesh, index_data));
@@ -13674,10 +13681,16 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 		if (n->name[0] != 'L') continue; // All names start with 'LayerElement*'
 
 		if (n->name == ufbxi_LayerElementNormal) {
+			attribs |= UFBX_MESH_ATTRIB_VERTEX_NORMAL;
+
 			if (mesh->vertex_normal.exists) continue;
+
 			ufbxi_check(ufbxi_read_vertex_element(uc, mesh, n, (ufbx_vertex_attrib*)&mesh->vertex_normal,
 				ufbxi_Normals, ufbxi_NormalsIndex, ufbxi_NormalsW, 'r', 3));
+
 		} else if (n->name == ufbxi_LayerElementBinormal) {
+			attribs |= UFBX_MESH_ATTRIB_VERTEX_BITANGENT;
+
 			ufbxi_tangent_layer *layer = &bitangents[num_bitangents_read++];
 
 			ufbxi_ignore(ufbxi_get_val1(n, "I", &layer->index));
@@ -13686,6 +13699,7 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 			if (!layer->elem.exists) num_bitangents_read--;
 
 		} else if (n->name == ufbxi_LayerElementTangent) {
+			attribs |= UFBX_MESH_ATTRIB_VERTEX_TANGENT;
 			ufbxi_tangent_layer *layer = &tangents[num_tangents_read++];
 
 			ufbxi_ignore(ufbxi_get_val1(n, "I", &layer->index));
@@ -13694,6 +13708,7 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 			if (!layer->elem.exists) num_tangents_read--;
 
 		} else if (n->name == ufbxi_LayerElementUV) {
+			attribs |= UFBX_MESH_ATTRIB_VERTEX_UV;
 			ufbx_uv_set *set = &mesh->uv_sets.data[mesh->uv_sets.count++];
 
 			ufbxi_ignore(ufbxi_get_val1(n, "I", &set->index));
@@ -13706,6 +13721,7 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 			if (!set->vertex_uv.exists) mesh->uv_sets.count--;
 
 		} else if (n->name == ufbxi_LayerElementColor) {
+			attribs |= UFBX_MESH_ATTRIB_VERTEX_COLOR;
 			ufbx_color_set *set = &mesh->color_sets.data[mesh->color_sets.count++];
 
 			ufbxi_ignore(ufbxi_get_val1(n, "I", &set->index));
@@ -13718,9 +13734,13 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 			if (!set->vertex_color.exists) mesh->color_sets.count--;
 
 		} else if (n->name == ufbxi_LayerElementVertexCrease) {
+			attribs |= UFBX_MESH_ATTRIB_VERTEX_CREASE;
+
 			ufbxi_check(ufbxi_read_vertex_element(uc, mesh, n, (ufbx_vertex_attrib*)&mesh->vertex_crease,
 				ufbxi_VertexCrease, ufbxi_VertexCreaseIndex, NULL, 'r', 1));
 		} else if (n->name == ufbxi_LayerElementEdgeCrease) {
+			attribs |= UFBX_MESH_ATTRIB_EDGE_CREASE;
+
 			const char *mapping = "";
 			ufbxi_ignore(ufbxi_find_val1(n, ufbxi_MappingInformationType, "c", (char**)&mapping));
 			if (mapping == ufbxi_ByEdge) {
@@ -13733,6 +13753,7 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 			const char *mapping = "";
 			ufbxi_ignore(ufbxi_find_val1(n, ufbxi_MappingInformationType, "c", (char**)&mapping));
 			if (mapping == ufbxi_ByEdge) {
+				attribs |= UFBX_MESH_ATTRIB_EDGE_SMOOTHING;
 				if ((uc->mesh_attribs & UFBX_MESH_ATTRIB_EDGE_SMOOTHING) == 0) continue;
 				if (mesh->edge_smoothing.count) continue;
 
@@ -13753,6 +13774,7 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 				}
 
 			} else if (mapping == ufbxi_ByPolygon) {
+				attribs |= UFBX_MESH_ATTRIB_FACE_SMOOTHING;
 				if ((uc->mesh_attribs & UFBX_MESH_ATTRIB_FACE_SMOOTHING) == 0) continue;
 				if (mesh->face_smoothing_mask.count) continue;
 
@@ -13782,13 +13804,16 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 			const char *mapping = "";
 			ufbxi_ignore(ufbxi_find_val1(n, ufbxi_MappingInformationType, "c", (char**)&mapping));
 			if (mapping == ufbxi_ByEdge) {
+				attribs |= UFBX_MESH_ATTRIB_EDGE_VISIBILITY;
 				if (mesh->edge_visibility.count) continue;
 				ufbxi_check(ufbxi_read_truncated_array(uc, &mesh->edge_visibility.data, &mesh->edge_visibility.count, n, ufbxi_Visibility, 'b', mesh->num_edges));
 			} else {
 				ufbxi_check(ufbxi_warn_polygon_mapping(uc, ufbxi_Visibility, mapping));
 			}
 		} else if (n->name == ufbxi_LayerElementMaterial) {
+			attribs |= UFBX_MESH_ATTRIB_FACE_MATERIAL;
 			if (mesh->face_material.count) continue;
+
 			const char *mapping = "";
 			ufbxi_ignore(ufbxi_find_val1(n, ufbxi_MappingInformationType, "c", (char**)&mapping));
 			if (mapping == ufbxi_ByPolygon) {
@@ -13811,14 +13836,18 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 				ufbxi_check(ufbxi_warn_polygon_mapping(uc, ufbxi_Materials, mapping));
 			}
 		} else if (n->name == ufbxi_LayerElementPolygonGroup) {
+			attribs |= UFBX_MESH_ATTRIB_FACE_GROUP;
 			if (mesh->face_group.count) continue;
+
 			const char *mapping = NULL;
 			ufbxi_check(ufbxi_find_val1(n, ufbxi_MappingInformationType, "c", (char**)&mapping));
 			if (mapping == ufbxi_ByPolygon) {
 				ufbxi_check(ufbxi_read_truncated_array(uc, &mesh->face_group.data, &mesh->face_group.count, n, ufbxi_PolygonGroup, 'i', mesh->num_faces));
 			}
 		} else if (n->name == ufbxi_LayerElementHole) {
+			attribs |= UFBX_MESH_ATTRIB_FACE_HOLE;
 			if (mesh->face_group.count) continue;
+
 			const char *mapping = NULL;
 			ufbxi_check(ufbxi_find_val1(n, ufbxi_MappingInformationType, "c", (char**)&mapping));
 			if (mapping == ufbxi_ByPolygon) {
@@ -13847,6 +13876,9 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 				ufbxi_check(ufbxi_push_string_place_str(&uc->string_pool, &prop_name, false));
 				const char *mapping = NULL;
 				if (ufbxi_find_val1(n, ufbxi_MappingInformationType, "c", (char**)&mapping)) {
+					// This is kind of indirect, but textures imply materials in <7000 files
+					attribs |= UFBX_MESH_ATTRIB_FACE_MATERIAL;
+
 					ufbxi_value_array *arr = ufbxi_find_array(n, ufbxi_TextureId, 'i');
 
 					ufbxi_tmp_mesh_texture *tex = ufbxi_push_zero(&uc->tmp_mesh_textures, ufbxi_tmp_mesh_texture, 1);
@@ -13862,6 +13894,8 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 			}
 		}
 	}
+
+	mesh->declared_attribs = attribs;
 
 	// Always use a default zero material, this will be removed if no materials are found
 	if (!mesh->face_material.count) {
