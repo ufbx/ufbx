@@ -1215,8 +1215,8 @@ typedef enum ufbx_mesh_attrib_flags UFBX_FLAG_REPR {
 	UFBX_MESH_ATTRIB_VERTEX_POSITION = 0x1,      // < Vertex position, `ufbx_mesh.vertex_position`. Currently required to load meshes.
 	UFBX_MESH_ATTRIB_VERTEX_NORMAL = 0x2,        // < Vertex normal, `ufbx_mesh.vertex_normal`
 	UFBX_MESH_ATTRIB_VERTEX_UV = 0x4,            // < Vertex UV, `ufbx_mesh.vertex_uv`
-	UFBX_MESH_ATTRIB_VERTEX_TANGENT = 0x8,       // < Vertex tangent, `ufbx_mesh.vertex_tangent`
-	UFBX_MESH_ATTRIB_VERTEX_BITANGENT = 0x10,    // < Vertex bitangent or "binormal" in FBX, `ufbx_mesh.vertex_bitangent`
+	UFBX_MESH_ATTRIB_VERTEX_TANGENT = 0x8,       // < Vertex tangent, `ufbx_mesh.vertex_tangent`. Currently requires `UFBX_MESH_ATTRIB_VERTEX_UV`.
+	UFBX_MESH_ATTRIB_VERTEX_BITANGENT = 0x10,    // < Vertex bitangent or "binormal" in FBX, `ufbx_mesh.vertex_bitangent`. Currently requires `UFBX_MESH_ATTRIB_VERTEX_UV`.
 	UFBX_MESH_ATTRIB_VERTEX_COLOR = 0x20,        // < Vertex color, `ufbx_mesh.vertex_color`
 	UFBX_MESH_ATTRIB_VERTEX_CREASE = 0x40,       // < Vertex crease, `ufbx_mesh.vertex_crease`
 
@@ -4376,6 +4376,9 @@ typedef enum ufbx_error_type UFBX_ENUM_REPR {
 	// Unsupported file format version.
 	// ufbx still tries to load files with unsupported versions, see `UFBX_WARNING_UNSUPPORTED_VERSION`.
 	UFBX_ERROR_UNSUPPORTED_VERSION,
+
+	// Inconsistent mesh attribute filter
+	UFBX_ERROR_BAD_MESH_ATTRIB_FILTER,
 
 	UFBX_ENUM_FORCE_WIDTH(UFBX_ERROR_TYPE)
 } ufbx_error_type;

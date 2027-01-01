@@ -3608,6 +3608,8 @@ static ufbxi_noinline void ufbxi_fix_error_type(ufbx_error *error, const char *d
 		error->type = UFBX_ERROR_UNSAFE_OPTIONS;
 	} else if (!strcmp(desc, "Duplicate override")) {
 		error->type = UFBX_ERROR_DUPLICATE_OVERRIDE;
+	} else if (!strcmp(desc, "Bad mesh attrib filter")) {
+		error->type = UFBX_ERROR_BAD_MESH_ATTRIB_FILTER;
 	}
 	error->description.data = desc;
 	error->description.length = strlen(desc);
@@ -25549,6 +25551,14 @@ ufbxi_nodiscard static ufbxi_noinline int ufbxi_load_imp(ufbxi_context *uc)
 	uc->mesh_attribs = uc->opts.filter_mesh_attribs ? uc->opts.mesh_attribs : UFBX_MESH_ATTRIB_ALL;
 	if (uc->opts.ignore_geometry) {
 		uc->mesh_attribs = UFBX_MESH_ATTRIB_NONE;
+	}
+
+	// Reject bad attribute combinations
+	if ((uc->mesh_attribs & UFBX_MESH_ATTRIB_ALL_EDGE) != 0 && (uc->mesh_attribs & UFBX_MESH_ATTRIB_EDGES) == 0) {
+		ufbxi_fail_msg("Edge attribute enabled without UFBX_MESH_ATTRIB_EDGES", "Bad mesh attrib filter");
+	}
+	if ((uc->mesh_attribs & (UFBX_MESH_ATTRIB_VERTEX_TANGENT|UFBX_MESH_ATTRIB_VERTEX_BITANGENT)) != 0 && (uc->mesh_attribs & UFBX_MESH_ATTRIB_VERTEX_UV) == 0) {
+		ufbxi_fail_msg("Tangents/bitangents require UVs", "Bad mesh attrib filter");
 	}
 
 	uc->retain_mesh_parts = !uc->opts.ignore_geometry && !uc->opts.skip_mesh_parts;
