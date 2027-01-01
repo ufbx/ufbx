@@ -1808,6 +1808,7 @@ UFBXT_TEST(maya_mesh_attribs_filter)
 		UFBX_MESH_ATTRIB_EDGE_CREASE,
 		UFBX_MESH_ATTRIB_FACE_MATERIAL,
 		UFBX_MESH_ATTRIB_FACE_HOLE,
+		UFBX_MESH_ATTRIB_FACE_SMOOTHING,
 	};
 
 	const size_t num_permutations = 1 << ufbxt_arraycount(attribs);

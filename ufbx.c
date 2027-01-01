@@ -13733,6 +13733,7 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 			const char *mapping = "";
 			ufbxi_ignore(ufbxi_find_val1(n, ufbxi_MappingInformationType, "c", (char**)&mapping));
 			if (mapping == ufbxi_ByEdge) {
+				if ((uc->mesh_attribs & UFBX_MESH_ATTRIB_EDGE_SMOOTHING) == 0) continue;
 				if (mesh->edge_smoothing.count) continue;
 
 				ufbx_uint32_list masks;
@@ -13752,6 +13753,7 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 				}
 
 			} else if (mapping == ufbxi_ByPolygon) {
+				if ((uc->mesh_attribs & UFBX_MESH_ATTRIB_FACE_SMOOTHING) == 0) continue;
 				if (mesh->face_smoothing_mask.count) continue;
 
 				ufbx_uint32_list masks;
