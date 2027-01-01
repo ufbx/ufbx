@@ -1,4 +1,4 @@
-# ufbx:bad_normals
+# ufbx:subdiv_normal_weighting=angle
 # Blender v3.1.2 OBJ File: 'vertex_crease.blend'
 # www.blender.org
 g Cube_Cube.001

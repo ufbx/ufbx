@@ -1,4 +1,4 @@
-# ufbx:bad_normals
+# ufbx:subdiv_normal_weighting=angle_and_area
 # This file uses centimeters as units for non-parametric coordinates.
 
 mtllib maya_subsurf_cube.mtl
