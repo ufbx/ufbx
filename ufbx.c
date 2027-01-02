@@ -13876,9 +13876,6 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_mesh(ufbxi_context *uc, ufb
 				ufbxi_check(ufbxi_push_string_place_str(&uc->string_pool, &prop_name, false));
 				const char *mapping = NULL;
 				if (ufbxi_find_val1(n, ufbxi_MappingInformationType, "c", (char**)&mapping)) {
-					// This is kind of indirect, but textures imply materials in <7000 files
-					attribs |= UFBX_MESH_ATTRIB_FACE_MATERIAL;
-
 					ufbxi_value_array *arr = ufbxi_find_array(n, ufbxi_TextureId, 'i');
 
 					ufbxi_tmp_mesh_texture *tex = ufbxi_push_zero(&uc->tmp_mesh_textures, ufbxi_tmp_mesh_texture, 1);
@@ -16464,6 +16461,8 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_mesh(ufbxi_context *
 	mesh->vertex_position.indices.count = mesh->num_indices;
 	mesh->vertex_position.unique_per_vertex = true;
 
+	uint32_t attribs = UFBX_MESH_ATTRIB_VERTEX_POSITION | UFBX_MESH_ATTRIB_FACES;
+
 	// Check/make sure that the last index is negated (last of polygon)
 	if (mesh->num_indices > 0) {
 		if ((int32_t)index_data[mesh->num_indices - 1] >= 0) {
@@ -16476,32 +16475,38 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_mesh(ufbxi_context *
 
 	// Normals are either per-vertex or per-index in legacy FBX files?
 	// If the version is 5000 prefer per-vertex, otherwise per-index...
-	ufbxi_value_array *normals = ufbxi_find_array(node, ufbxi_Normals, 'r');
-	if (normals) {
-		size_t num_normals = normals->size / 3;
-		bool per_vertex = num_normals == mesh->num_vertices;
-		bool per_index = num_normals == mesh->num_indices;
-		if (per_vertex && (!per_index || uc->version == 5000)) {
-			mesh->vertex_normal.exists = true;
-			mesh->vertex_normal.values.count = num_normals;
-			mesh->vertex_normal.indices.count = mesh->num_indices;
-			mesh->vertex_normal.unique_per_vertex = true;
-			mesh->vertex_normal.values.data = (ufbx_vec3*)normals->data;
-			mesh->vertex_normal.indices.data = mesh->vertex_indices.data;
-		} else if (per_index) {
-			uc->max_consecutive_indices = ufbxi_max_sz(uc->max_consecutive_indices, mesh->num_indices);
-			mesh->vertex_normal.exists = true;
-			mesh->vertex_normal.values.count = num_normals;
-			mesh->vertex_normal.indices.count = mesh->num_indices;
-			mesh->vertex_normal.unique_per_vertex = false;
-			mesh->vertex_normal.values.data = (ufbx_vec3*)normals->data;
-			mesh->vertex_normal.indices.data = (uint32_t*)ufbxi_sentinel_index_consecutive;
+	ufbxi_node *normals_node = ufbxi_find_child(node, ufbxi_Normals);
+	if (normals_node) {
+		attribs |= UFBX_MESH_ATTRIB_VERTEX_NORMAL;
+		ufbxi_value_array *normals = ufbxi_get_array(normals_node, 'r');
+		if (normals) {
+			size_t num_normals = normals->size / 3;
+			bool per_vertex = num_normals == mesh->num_vertices;
+			bool per_index = num_normals == mesh->num_indices;
+			if (per_vertex && (!per_index || uc->version == 5000)) {
+				mesh->vertex_normal.exists = true;
+				mesh->vertex_normal.values.count = num_normals;
+				mesh->vertex_normal.indices.count = mesh->num_indices;
+				mesh->vertex_normal.unique_per_vertex = true;
+				mesh->vertex_normal.values.data = (ufbx_vec3*)normals->data;
+				mesh->vertex_normal.indices.data = mesh->vertex_indices.data;
+			} else if (per_index) {
+				uc->max_consecutive_indices = ufbxi_max_sz(uc->max_consecutive_indices, mesh->num_indices);
+				mesh->vertex_normal.exists = true;
+				mesh->vertex_normal.values.count = num_normals;
+				mesh->vertex_normal.indices.count = mesh->num_indices;
+				mesh->vertex_normal.unique_per_vertex = false;
+				mesh->vertex_normal.values.data = (ufbx_vec3*)normals->data;
+				mesh->vertex_normal.indices.data = (uint32_t*)ufbxi_sentinel_index_consecutive;
+			}
 		}
 	}
 
 	// Optional UV values are stored pretty much like a modern vertex element
 	ufbxi_node *uv_info = ufbxi_find_child(node, ufbxi_GeometryUVInfo);
 	if (uv_info) {
+		attribs |= UFBX_MESH_ATTRIB_VERTEX_UV;
+
 		ufbx_uv_set *set = ufbxi_push_zero(&uc->result, ufbx_uv_set, 1);
 		ufbxi_check(set);
 		set->index = 0;
@@ -16522,8 +16527,12 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_mesh(ufbxi_context *
 		const char *mapping = NULL;
 		ufbxi_check(ufbxi_find_val1(node, ufbxi_MaterialAssignation, "C", (char**)&mapping));
 		if (mapping == ufbxi_ByPolygon) {
+			attribs |= UFBX_MESH_ATTRIB_FACE_MATERIAL;
+
 			ufbxi_check(ufbxi_read_truncated_array(uc, &mesh->face_material.data, &mesh->face_material.count, node, ufbxi_Materials, 'i', mesh->num_faces));
 		} else if (mapping == ufbxi_AllSame) {
+			attribs |= UFBX_MESH_ATTRIB_FACE_MATERIAL;
+
 			ufbxi_value_array *arr = ufbxi_find_array(node, ufbxi_Materials, 'i');
 			uint32_t material = 0;
 			if (arr && arr->size >= 1) {
@@ -16613,6 +16622,8 @@ ufbxi_nodiscard ufbxi_noinline static int ufbxi_read_legacy_mesh(ufbxi_context *
 			extra->texture_arr = tex;
 		}
 	}
+
+	mesh->declared_attribs = (ufbx_mesh_attrib_flags)attribs;
 
 	mesh->skinned_is_local = true;
 	mesh->skinned_position = mesh->vertex_position;
