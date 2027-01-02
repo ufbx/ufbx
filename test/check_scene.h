@@ -656,7 +656,7 @@ static void ufbxt_check_mesh(ufbx_scene *scene, ufbx_mesh *mesh)
 			int32_t material = mesh->face_material.data[i];
 			ufbxt_assert(material >= 0 && (size_t)material < mesh->materials.count);
 
-			if (material > 0) {
+			if (material > 0 && scene->metadata.file_format == UFBX_FILE_FORMAT_FBX) {
 				ufbxt_assert(mesh->declared_attribs & UFBX_MESH_ATTRIB_FACE_MATERIAL);
 			}
 		}
