@@ -149,6 +149,7 @@ typedef struct {
 	bool line_faces;
 	bool point_faces;
 	bool no_subdivision;
+	ufbx_normal_weighting subdiv_normal_weighting;
 	bool root_groups_at_bone;
 	bool remove_namespaces;
 	bool match_by_order;
@@ -739,6 +740,18 @@ static ufbxt_noinline ufbxt_obj_file *ufbxt_load_obj(void *obj_data, size_t obj_
 			}
 			if (!strcmp(line, "ufbx:no_subdivision")) {
 				obj->no_subdivision = true;
+			}
+			if (!strncmp(line, "ufbx:subdiv_normal_weighting=", 29)) {
+				const char *weighting = line + 29;
+				if (!strcmp(weighting, "area")) {
+					obj->subdiv_normal_weighting = UFBX_NORMAL_WEIGHTING_AREA;
+				} else if (!strcmp(weighting, "angle")) {
+					obj->subdiv_normal_weighting = UFBX_NORMAL_WEIGHTING_ANGLE;
+				} else if (!strcmp(weighting, "angle_and_area")) {
+					obj->subdiv_normal_weighting = UFBX_NORMAL_WEIGHTING_ANGLE_AND_AREA;
+				} else if (!strcmp(weighting, "uniform")) {
+					obj->subdiv_normal_weighting = UFBX_NORMAL_WEIGHTING_UNIFORM;
+				}
 			}
 			if (!strcmp(line, "ufbx:ignore_duplicates")) {
 				obj->ignore_duplicates = true;
@@ -1539,6 +1552,7 @@ static ufbxt_noinline void ufbxt_diff_to_obj(ufbx_scene *scene, ufbxt_obj_file *
 
 		if (!obj->no_subdivision && (mesh->subdivision_display_mode == UFBX_SUBDIVISION_DISPLAY_SMOOTH || mesh->subdivision_display_mode == UFBX_SUBDIVISION_DISPLAY_HULL_AND_SMOOTH)) {
 			ufbx_subdivide_opts opts = { 0 };
+			opts.normal_weighting = obj->subdiv_normal_weighting;
 			opts.evaluate_source_vertices = true;
 			opts.evaluate_skin_weights = true;
 

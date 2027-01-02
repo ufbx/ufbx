@@ -549,6 +549,29 @@ static void ufbxt_check_mesh(ufbx_scene *scene, ufbx_mesh *mesh)
 	ufbxt_check_bool_list(mesh->face_smoothing);
 	ufbxt_check_bool_list(mesh->face_hole);
 
+	// TODO: Unify this for .obj files
+	bool check_declared = scene->metadata.file_format == UFBX_FILE_FORMAT_FBX && !mesh->from_tessellated_nurbs && !mesh->subdivision_evaluated;
+	if (check_declared) {
+		ufbxt_assert(mesh->face_smoothing.count == mesh->face_smoothing_mask.count);
+
+		ufbx_mesh_attrib_flags attribs = mesh->declared_attribs;
+		if (mesh->vertex_position.exists && mesh->num_vertices) ufbxt_assert(attribs & UFBX_MESH_ATTRIB_VERTEX_POSITION);
+		if (mesh->vertex_normal.exists && !mesh->generated_normals) ufbxt_assert(attribs & UFBX_MESH_ATTRIB_VERTEX_NORMAL);
+		if (mesh->vertex_uv.exists) ufbxt_assert(attribs & UFBX_MESH_ATTRIB_VERTEX_UV);
+		if (mesh->vertex_tangent.exists) ufbxt_assert(attribs & UFBX_MESH_ATTRIB_VERTEX_TANGENT);
+		if (mesh->vertex_bitangent.exists) ufbxt_assert(attribs & UFBX_MESH_ATTRIB_VERTEX_BITANGENT);
+		if (mesh->vertex_color.exists) ufbxt_assert(attribs & UFBX_MESH_ATTRIB_VERTEX_COLOR);
+		if (mesh->vertex_crease.exists) ufbxt_assert(attribs & UFBX_MESH_ATTRIB_VERTEX_CREASE);
+		if (mesh->edges.count) ufbxt_assert(attribs & UFBX_MESH_ATTRIB_EDGES);
+		if (mesh->edge_smoothing.count) ufbxt_assert(attribs & UFBX_MESH_ATTRIB_EDGE_SMOOTHING);
+		if (mesh->edge_crease.count) ufbxt_assert(attribs & UFBX_MESH_ATTRIB_EDGE_CREASE);
+		if (mesh->edge_visibility.count) ufbxt_assert(attribs & UFBX_MESH_ATTRIB_EDGE_VISIBILITY);
+		if (mesh->faces.count) ufbxt_assert(attribs & UFBX_MESH_ATTRIB_FACES);
+		if (mesh->face_smoothing_mask.count) ufbxt_assert(attribs & UFBX_MESH_ATTRIB_FACE_SMOOTHING);
+		if (mesh->face_group.count) ufbxt_assert(attribs & UFBX_MESH_ATTRIB_FACE_GROUP);
+		if (mesh->face_hole.count) ufbxt_assert(attribs & UFBX_MESH_ATTRIB_FACE_HOLE);
+	}
+
 	size_t num_triangles = 0;
 	size_t max_face_triangles = 0;
 	size_t num_bad_faces[3] = { 0 };
@@ -632,6 +655,10 @@ static void ufbxt_check_mesh(ufbx_scene *scene, ufbx_mesh *mesh)
 		for (size_t i = 0; i < mesh->num_faces; i++) {
 			int32_t material = mesh->face_material.data[i];
 			ufbxt_assert(material >= 0 && (size_t)material < mesh->materials.count);
+
+			if (material > 0 && scene->metadata.file_format == UFBX_FILE_FORMAT_FBX) {
+				ufbxt_assert(mesh->declared_attribs & UFBX_MESH_ATTRIB_FACE_MATERIAL);
+			}
 		}
 	} else {
 		ufbxt_assert(mesh->face_material.count == 0);
